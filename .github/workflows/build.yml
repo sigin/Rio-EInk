@@ -1,4 +1,4 @@
-name: Rio E-Ink 1.5.2 - ensemble rainfall and aligned alert icons
+name: Rio E-Ink 1.6.0 and local Hub
 on:
   push:
     branches: [main]
@@ -25,6 +25,7 @@ jobs:
           cp -a updates/1.5.0/. work/
           cp -a updates/1.5.1/. work/
           cp -a updates/1.5.2/. work/
+          cp -a updates/1.6.0/. work/
       - name: Check live public weather endpoints
         shell: bash
         run: python3 work/tests/live_sources.py | tee work/Windows/FONTES_TESTE.txt
@@ -74,7 +75,7 @@ jobs:
           "$RUNNER_TEMP/esptool/bin/pip" install 'esptool==5.1.0'
           "$RUNNER_TEMP/esptool/bin/esptool" --chip esp32s3 image-info build/RioEink.ino.bin | tee work/Windows/firmware/Informacoes_binario.txt
           grep -q 'ESP32S3' work/Windows/firmware/Informacoes_binario.txt
-          cp build/RioEink.ino.bin work/Windows/firmware/RioEink_1.5.2_app.bin
+          cp build/RioEink.ino.bin work/Windows/firmware/RioEink_1.6.0_app.bin
       - name: Package standalone Windows updater
         shell: bash
         run: |
@@ -87,20 +88,69 @@ jobs:
           echo "a5aeedac428eee8b45e55dd5ad8a0f4f62adf8bee74f9d02c81e3e088219eee9  $EXE" | sha256sum -c -
           cp "$EXE" work/Windows/ferramenta/esptool.exe
           cd work/Windows
-          HASH="$(sha256sum firmware/RioEink_1.5.2_app.bin | cut -d' ' -f1)"
+          HASH="$(sha256sum firmware/RioEink_1.6.0_app.bin | cut -d' ' -f1)"
           sed "s/@@APP_SHA256@@/$HASH/g" Atualizar_RioEink.cmd.in > Atualizar_RioEink.cmd
           rm Atualizar_RioEink.cmd.in
-          sha256sum firmware/RioEink_1.5.2_app.bin firmware/sector_partitions_ref.bin ferramenta/esptool.exe > SHA256SUMS.txt
+          sha256sum firmware/RioEink_1.6.0_app.bin firmware/sector_partitions_ref.bin ferramenta/esptool.exe > SHA256SUMS.txt
           mkdir -p ../../out
-          zip -q -r ../../out/Rio_EInk_1.5.2_4G_Instalador_Windows.zip .
+          zip -q -r ../../out/Rio_EInk_1.6.0_4G_Instalador_Windows.zip .
           cd ../../out
-          unzip -t Rio_EInk_1.5.2_4G_Instalador_Windows.zip
-          sha256sum Rio_EInk_1.5.2_4G_Instalador_Windows.zip > SHA256_INSTALADOR.txt
+          unzip -t Rio_EInk_1.6.0_4G_Instalador_Windows.zip
+          sha256sum Rio_EInk_1.6.0_4G_Instalador_Windows.zip > SHA256_INSTALADOR.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: Rio_EInk_1.5.2_4G_Instalador_Windows
+          name: Rio_EInk_1.6.0_4G_Instalador_Windows
           path: out/
           if-no-files-found: error
           retention-days: 30
 
 
+
+  hub:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test Hub protocol and storage
+        run: |
+          set -euxo pipefail
+          python -m pip install -r hub/requirements.txt httpx==0.28.1
+          cd hub
+          python -m unittest discover -s tests -v
+          node --check static/app.js
+      - name: Build and test Docker Compose deployment
+        run: |
+          set -euo pipefail
+          cd hub
+          docker compose config -q
+          docker compose up -d --build
+          trap 'docker compose logs --tail=60; docker compose down -v' EXIT
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8787/health; then break; fi
+            sleep 1
+          done
+          RIO_SMOKE_PASSWORD="$(docker compose exec -T hub cat /data/admin.secret)" python tests/smoke_http.py
+          docker compose restart
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8787/health; then break; fi
+            sleep 1
+          done
+          docker compose exec -T hub python -c "import sqlite3; c=sqlite3.connect('/data/hub.sqlite3'); assert c.execute('select count(*) from devices').fetchone()[0]==1; print('Persistent volume OK')"
+      - name: Package CasaOS Hub
+        run: |
+          set -euxo pipefail
+          mkdir -p out
+          cd hub
+          zip -r ../out/Rio_EInk_Hub_1.0_CasaOS.zip Dockerfile docker-compose.yml requirements.txt app.py README.md .dockerignore static tests -x '*__pycache__*' '*.pyc'
+          cd ../out
+          unzip -t Rio_EInk_Hub_1.0_CasaOS.zip
+          sha256sum Rio_EInk_Hub_1.0_CasaOS.zip > SHA256_HUB.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Rio_EInk_Hub_1.0_CasaOS
+          path: out/
+          if-no-files-found: error
+          retention-days: 30

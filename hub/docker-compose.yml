@@ -1,0 +1,38 @@
+name: rio-eink-hub
+services:
+  hub:
+    build: .
+    image: rio-eink-hub:1.0.0
+    ports:
+      - "8787:8787"
+    volumes:
+      - rio_data:/data
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8787/health',timeout=2).read()"]
+      interval: 30s
+      timeout: 4s
+      retries: 3
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "3"
+volumes:
+  rio_data:
+x-casaos:
+  architectures: [amd64, arm64]
+  main: hub
+  title:
+    en_us: Rio E-Ink Hub
+  tagline:
+    en_us: Local asynchronous management for Rio E-Ink
+  category: Utilities
+  port_map: "8787"
+  scheme: http
