@@ -2,7 +2,7 @@
 
 Painel meteorológico autônomo em papel eletrônico para a cidade do Rio de Janeiro, com foco na **Grande Tijuca (Tijuca/Vila Isabel)**. Desenvolvido para a placa TRMNL BYOD 7,5″, funciona diretamente no ESP32-S3, sem o serviço de assinatura TRMNL e sem servidor próprio, conta meteorológica ou celular permanentemente conectado.
 
-**Versão atual: 1.4.4 (4 níveis de cinza)** · **05/12/2026** · Firmware compilado e testes automatizados aprovados.
+**Última versão compilada e publicada: 1.4.4 (4 níveis de cinza)** · **05/12/2026** · Firmware compilado e testes automatizados aprovados.
 
 - [Baixar instalador Windows 1.4.4](https://github.com/sigin/Rio-EInk/actions/runs/47564700972/artifacts/15951447255)
 - [Compilação e validação desta versão](https://github.com/sigin/Rio-EInk/actions/runs/47564700972)
@@ -12,9 +12,12 @@ Painel meteorológico autônomo em papel eletrônico para a cidade do Rio de Jan
 
 > **Atenção:** o ZIP da versão 1.4.4 é um **atualizador** para placas compatíveis que já tenham o Rio E-Ink instalado. Não é uma imagem de flash completa para uma placa de fábrica. O dispositivo não foi fisicamente testado pelo processo de compilação automatizado. A previsão é informativa, não substitui alertas oficiais.
 
+**Versão 1.5.0:** código de avisos locais em validação automatizada; a distribuição abaixo ainda é a versão estável 1.4.4.
+
 ## Sumário
 
 - [O painel](#o-painel)
+- [Avisos locais — 1.5.0](#avisos-locais--150)
 - [Hardware e compatibilidade](#hardware-e-compatibilidade)
 - [Instalação e configuração](#instalação-e-configuração)
 - [Como a previsão é calculada](#como-a-previsão-é-calculada)
@@ -33,7 +36,7 @@ O desenho privilegia a leitura à distância, o baixo consumo e a simplicidade. 
 
 | Área da tela | Conteúdo |
 | --- | --- |
-| Cabeçalho | Rio de Janeiro, data, ícone do Maracanã quando aplicável e ícone de bateria baixa. |
+| Cabeçalho | Rio de Janeiro, data, ícone do Maracanã quando aplicável, ícone de bateria baixa e até três avisos locais na 1.5.0. |
 | Hoje | Temperatura máxima em destaque, mínima, condição do tempo, probabilidade e volume de chuva, umidade mínima/máxima, informação de chuva já medida ou risco local. |
 | Ilustração | Paisagem original inspirada no Rio, adaptada às condições meteorológicas. |
 | Amanhã | Previsão com ícone maior, temperaturas e informações de chuva. |
@@ -46,6 +49,27 @@ Não há índice UV, nascer/pôr do sol, logotipos de provedores, agenda textual
 São **108 cenas (12 coleções × 9 condições climáticas)** na flash, sem baixar imagens pela internet: céu limpo, sol e nuvens, nublado, neblina, garoa, chuva, pancadas, chuva forte e trovoadas. A escolha da coleção é determinística pela data, passando pelas 12 coleções em 12 dias; várias consultas ou resets no mesmo dia não trocam a coleção. A condição meteorológica seleciona a variação dentro dela.
 
 As cenas têm dois bits por pixel, são comprimidas individualmente sem perdas com zlib e descomprimidas na renderização. As fontes e ícones são rasterizados em quatro níveis de cinza. O desenho considera a resolução nativa, sem simular cinza apenas por pontilhado monocromático. A atualização física é de tela inteira com waveform de quatro cinzas; **não utiliza atualização parcial em cinza**.
+
+## Avisos locais — 1.5.0
+
+O cabeçalho pode apresentar até três avisos concisos, com pequenos ícones monocromáticos e texto; sem aviso, conserva o desenho original. O jogo de hoje do Flamengo no Maracanã permanece apenas um ícone, com aviso textual de amanhã quando a mesma agenda confirma. A seleção prioriza alertas graves, serviços essenciais, Grande Tijuca e eventos de hoje, antes dos de amanhã. Os dados são separados da previsão e não interferem na sua validação.
+
+| Módulo | Fonte e filtro |
+| --- | --- |
+| Tempo severo | INMET `avisos/ativos`, município IBGE 3304557, início, término, gravidade e cancelamento; inclui temporais, chuva intensa, vento, umidade baixa, frio. COR somente quando notifica alagamentos/deslizamentos em áreas relevantes; previsão de umidade/queda de máxima em condições incomuns. |
+| Estágio e calor | Boletins COR de mudança de estágio e protocolo de calor, tempo de publicação conhecido; níveis 3+; estágio 2 apenas se Grande Tijuca for explicitamente citada. |
+| Trânsito, eventos e metrô | Boletins do COR, com datas explícitas e filtro de bairros/vias: Tijuca, Vila Isabel, Maracanã, Praça da Bandeira, Rebouças, Santa Bárbara, Paulo de Frontin, Centro, Aterro, Botafogo e Urca; metro apenas se o COR publica mudança programada. |
+| Água | RSS público Águas do Rio com busca Tijuca e Vila Isabel; somente comunicados recentes e menção explícita de área afetada. A API REST retorna HTTP 500; RSS é alternativa oficial. |
+| Energia | Lista pública de manutenção programada da Light, com município, bairro, data e período, sem endereço residencial. Não afirma que todo o bairro ficará sem energia. |
+| Ressaca | COR/Marinha quando houver data de validade; INMET quando aplicável. |
+| Qualidade do ar | MonitorAr-Rio via ArcGIS, estação Tijuca ou Centro, somente leitura válida do dia, IQAR >=200. |
+| Calendário | Feriados nacionais, estaduais e municipais fixos e móveis; pontos facultativos federais explicitamente confirmados para dezembro de 2026 (24 e 31 após 13h); não presume expediente da UNIRIO em 2027. |
+
+**Configuração:** D1 + RESET, conecte ao ponto de acesso do painel e abra http://192.168.4.1/. Marque/desmarque os módulos e escolha “Salvar apenas os avisos”. Credenciais de Wi-Fi preservadas. Todos os módulos começam ligados; a opção de jogo controla também seu ícone.
+
+**Economia e falhas:** nenhuma hora extra de despertar. Na consulta normal de 05h/12h ou RESET, busca módulos habilitados com orçamento adicional de rede de 28 s verificado entre solicitações (uma solicitação iniciada pode ultrapassar esse tempo); nas consultas adaptativas elegíveis, somente COR/INMET com orçamento menor de 10 s. Abaixo de 10% não consulta novos avisos. Cada fonte possui cache e prazo de validade próprios; resposta válida substitui somente os avisos daquela fonte. O painel meteorológico é gravado antes da agenda e dos avisos, que podem redesenhar uma única vez se os pixels mudarem. O Wi-Fi é desligado antes do deep sleep.
+
+**Limitações:** o e-paper não recebe notificações em tempo real. Um alerta pode permanecer visível até o próximo despertar mesmo após expirar. Falta de dados não indica normalidade. A disponibilidade de notícias oficiais e sua redação limita a cobertura; não há scraping de notícias genéricas, segurança pública, coleta de lixo, suspensão interna da UNIRIO, perturbação do metrô em tempo real (API autenticada) ou falta de energia não programada. Os avisos não substituem canais de emergência.
 
 ## Hardware e compatibilidade
 
@@ -83,7 +107,7 @@ A pinagem é a do firmware existente, não uma recomendação genérica de monta
 
 ### Atualizar pelo Windows (10/11 x64)
 
-Compatível com o Rio E-Ink 1.3.0, 1.3.1, 1.3.2, 1.4.0, 1.4.1, 1.4.2 e 1.4.3 já gravados na placa compatível.
+Compatível com o Rio E-Ink 1.3.0, 1.3.1, 1.3.2, 1.4.0, 1.4.1, 1.4.2, 1.4.3 e 1.4.4 já gravados na placa compatível.
 
 1. Baixe o [artefato da compilação 1.4.4](https://github.com/sigin/Rio-EInk/actions/runs/47564700972/artifacts/15951447255). O ZIP externo do GitHub contém `Rio_EInk_1.4.4_4G_Instalador_Windows.zip` e `SHA256_INSTALADOR.txt`. Extraia ambos e depois extraia **todo** o ZIP do instalador para uma pasta.
 2. Conecte um cabo USB-C **de dados**.
@@ -366,8 +390,10 @@ O repositório conserva a base compactada em partes numeradas e as atualizaçõe
 | --- | --- |
 | `source/1.3.2/part-*` | Base monocromática histórica. |
 | `source/1.4.0/part-*` | Base 4G, artes, fontes, renderizador, firmware, scripts Windows e testes. |
-| `updates/1.4.1/`–`updates/1.4.4/` | Arquivos substituídos/adicionados cumulativamente. |
-| [RioEink.ino](updates/1.4.4/RioEink/RioEink.ino) | Firmware principal, rede, cache, display e deep sleep. |
+| `updates/1.4.1/`–`updates/1.5.0/` | Arquivos substituídos/adicionados cumulativamente. |
+| [RioEink.ino](updates/1.5.0/RioEink/RioEink.ino) | Firmware principal, rede, cache, display e deep sleep. |
+| [Alerts.h](updates/1.5.0/RioEink/Alerts.h) | Cache independente, filtros, validade, prioridade, calendário e desenho de avisos. |
+| [Provision.h](updates/1.5.0/RioEink/Provision.h) | Configuração local dos módulos. |
 | [Adaptive.h](updates/1.4.4/RioEink/Adaptive.h) | Política de horários e risco. |
 | [Forecast.h](updates/1.4.4/RioEink/Forecast.h) | Parsing das previsões, datas e calendário de jogos. |
 | [LocalWeather.h](updates/1.4.4/RioEink/LocalWeather.h) | Modelos, ensembles, pluviômetros e boletins. |
@@ -384,7 +410,7 @@ Execute em Linux, a partir de um clone do repositório. O workflow oficial faz a
 cat source/1.4.0/part-* > source.zip
 sha256sum -c source140.sha256
 unzip -q source.zip -d work
-for version in 1.4.1 1.4.2 1.4.3 1.4.4; do
+for version in 1.4.1 1.4.2 1.4.3 1.4.4 1.5.0; do
   cp -a "updates/$version/." work/
 done
 ```
@@ -430,7 +456,9 @@ O instalador inclui `VALIDACAO_TESTES.txt`, `FONTES_TESTE.txt`, `firmware/Compil
 | 1.4.1 | Prioridade para Tijuca/Vila Isabel, contexto Centro/Urca, fontes locais. |
 | 1.4.2 | Comparação histórica de modelos, melhora da estimativa de chuva, fontes e diagnóstico. |
 | 1.4.3 | GEM na faixa de divergência, pluviômetros oficiais e limite inferior observado; agenda isolada da previsão. |
-| **1.4.4** | Despertares às 05h/12h/15h30/18h30/20h30, risco das horas restantes, consulta leve, extras suspensos abaixo de 10% e validação climatológica local. |
+| 1.4.4 | Despertares às 05h/12h/15h30/18h30/20h30, risco das horas restantes, consulta leve, extras suspensos abaixo de 10% e validação climatológica local. |
+
+| **1.5.0** (em validação) | Avisos locais configuráveis, sem alterar o layout ou a política adaptativa. |
 
 ## Limitações e créditos
 
