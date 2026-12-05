@@ -30,7 +30,7 @@ for target,lat,lon in TARGETS:
  candidates=sorted([(distance(lat,lon,s),s["codestacao"],s) for s in stations if not s.get("suspeita") and s["presenca"].count("1")>=200],key=lambda x:x[0])
  print("Nearest to",target,[(round(d,2),s["nome"],s["codestacao"],s["presenca"].count("1")) for d,_,s in candidates[:6]],flush=True)
  for d,_,s in candidates:
-  if d<=4 and not any(q[2]["codestacao"]==s["codestacao"] for q in selected):
+  if d<=7 and not any(q[2]["codestacao"]==s["codestacao"] for q in selected):
    selected.append((target,d,s));break
 if len(selected)<2:raise RuntimeError("Not enough nearby gauges")
 # For each gauge use forecasts at the actual station, not a different grid cell.
