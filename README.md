@@ -2,15 +2,15 @@
 
 Painel meteorológico autônomo em papel eletrônico para a cidade do Rio de Janeiro, com foco na **Grande Tijuca (Tijuca/Vila Isabel)**. Desenvolvido para a placa TRMNL BYOD 7,5″, funciona diretamente no ESP32-S3, sem o serviço de assinatura TRMNL e sem servidor próprio, conta meteorológica ou celular permanentemente conectado.
 
-**Última versão compilada e publicada: 1.5.1 (4 níveis de cinza)** · **05/12/2026** · Firmware compilado e testes automatizados aprovados.
+**Última versão compilada e publicada: 1.5.2 (4 níveis de cinza)** · **05/12/2026** · Firmware compilado e testes automatizados aprovados.
 
-- [Baixar instalador Windows 1.5.1](https://github.com/sigin/Rio-EInk/actions/runs/47575581201/artifacts/15955797866)
-- [Compilação e validação desta versão](https://github.com/sigin/Rio-EInk/actions/runs/47575581201)
-- [Instruções do atualizador](updates/1.5.1/Windows/LEIA-ME.txt)
+- [Baixar instalador Windows 1.5.2](https://github.com/sigin/Rio-EInk/actions/runs/47577038497/artifacts/15956786782)
+- [Compilação e validação desta versão](https://github.com/sigin/Rio-EInk/actions/runs/47577038497)
+- [Instruções do atualizador](updates/1.5.2/Windows/LEIA-ME.txt)
 - [Análise histórica de horários de chuva](https://github.com/sigin/Rio-EInk/actions/runs/47564894147)
 - [Código da política adaptativa](updates/1.4.4/RioEink/Adaptive.h)
 
-> **Atenção:** o ZIP da versão 1.5.1 é um **atualizador** para placas compatíveis que já tenham o Rio E-Ink instalado. Não é uma imagem de flash completa para uma placa de fábrica. O dispositivo não foi fisicamente testado pelo processo de compilação automatizado. A previsão é informativa, não substitui alertas oficiais.
+> **Atenção:** o ZIP da versão 1.5.2 é um **atualizador** para placas compatíveis que já tenham o Rio E-Ink instalado. Não é uma imagem de flash completa para uma placa de fábrica. O dispositivo não foi fisicamente testado pelo processo de compilação automatizado. A previsão é informativa, não substitui alertas oficiais.
 
 ## Sumário
 
@@ -50,11 +50,12 @@ As cenas têm dois bits por pixel, são comprimidas individualmente sem perdas c
 
 ## Avisos locais — 1.5.0
 
-O cabeçalho pode apresentar até três avisos concisos, com pequenos ícones monocromáticos e texto; sem aviso, conserva o desenho original. Desde a 1.5.1, os avisos são alinhados à margem direita (x=772), recuando automaticamente quando aparecem o ícone do Maracanã, da bateria ou o indicador de dados anteriores, sem modificar a tipografia, as ilustrações ou a lógica de consultas. O jogo de hoje do Flamengo no Maracanã permanece apenas um ícone, com aviso textual de amanhã quando a mesma agenda confirma. A seleção prioriza alertas graves, serviços essenciais, Grande Tijuca e eventos de hoje, antes dos de amanhã. Os dados são separados da previsão e não interferem na sua validação.
+O cabeçalho pode apresentar até três avisos concisos, com pequenos ícones monocromáticos e texto; sem aviso, conserva o desenho original. Desde a 1.5.2, os ícones ocupam uma única coluna vertical e os textos começam na mesma posição. O conjunto é posicionado o mais à direita possível (até x=772, calculado pelo texto mais comprido); recua automaticamente quando aparecem o ícone do Maracanã, da bateria ou o indicador de dados anteriores, sem modificar a tipografia, as ilustrações ou a lógica de consultas. O jogo de hoje do Flamengo no Maracanã permanece apenas um ícone, com aviso textual de amanhã quando a mesma agenda confirma. A seleção prioriza alertas graves, serviços essenciais, Grande Tijuca e eventos de hoje, antes dos de amanhã. Os dados são separados da previsão e não interferem na sua validação.
 
 | Módulo | Fonte e filtro |
 | --- | --- |
 | Tempo severo | INMET `avisos/ativos`, município IBGE 3304557, início, término, gravidade e cancelamento; inclui temporais, chuva intensa, vento, umidade baixa, frio. COR somente quando notifica alagamentos/deslizamentos em áreas relevantes; previsão de umidade/queda de máxima em condições incomuns. |
+| Risco modelado de chuva | Hoje e amanhã: aviso de possível volume diário de 20 mm ou mais quando a proporção ponderada dos membros de ensemble que atingem esse volume é pelo menos 20%; ou quando dois modelos determinísticos corroboram pelo menos 20 mm em outra área de referência, mas a estimativa central local é menor que 20 mm. O aviso indica o bairro ou a probabilidade modelada, sem substituir o volume local. Não equivale a alerta oficial do INMET, que tem prioridade. |
 | Estágio e calor | Boletins COR de mudança de estágio e protocolo de calor, tempo de publicação conhecido; níveis 3+; estágio 2 apenas se Grande Tijuca for explicitamente citada. |
 | Trânsito, eventos e metrô | Boletins do COR, com datas explícitas e filtro de bairros/vias: Tijuca, Vila Isabel, Maracanã, Praça da Bandeira, Rebouças, Santa Bárbara, Paulo de Frontin, Centro, Aterro, Botafogo e Urca; metro apenas se o COR publica mudança programada. |
 | Água | RSS público Águas do Rio com busca Tijuca e Vila Isabel; somente comunicados recentes e menção explícita de área afetada. A API REST retorna HTTP 500; RSS é alternativa oficial. |
@@ -99,15 +100,15 @@ O cabeçalho pode apresentar até três avisos concisos, com pequenos ícones mo
 | Habilitação da medição de bateria | 6 |
 | Botão D1 (reconfiguração, ativo em nível baixo) | 2 |
 
-A pinagem é a do firmware existente, não uma recomendação genérica de montagem. A versão 1.5.1 usa 2.926.663 bytes de programa (93% dos 3.145.728 bytes disponíveis na partição) e 53.540 bytes de variáveis globais (16% da RAM dinâmica reportada pelo compilador); o arquivo app.bin tem 2.926.928 bytes. A PSRAM auxilia no framebuffer de 96.000 bytes e nas alocações maiores.
+A pinagem é a do firmware existente, não uma recomendação genérica de montagem. A versão 1.5.2 usa 2.929.199 bytes de programa (93% dos 3.145.728 bytes disponíveis na partição) e 53.540 bytes de variáveis globais (16% da RAM dinâmica reportada pelo compilador); o arquivo app.bin tem 2.929.472 bytes. A PSRAM auxilia no framebuffer de 96.000 bytes e nas alocações maiores.
 
 ## Instalação e configuração
 
 ### Atualizar pelo Windows (10/11 x64)
 
-Compatível com o Rio E-Ink 1.3.0, 1.3.1, 1.3.2, 1.4.0, 1.4.1, 1.4.2, 1.4.3, 1.4.4 e 1.5.0 já gravados na placa compatível.
+Compatível com o Rio E-Ink 1.3.0, 1.3.1, 1.3.2, 1.4.0, 1.4.1, 1.4.2, 1.4.3, 1.4.4, 1.5.0 e 1.5.1 já gravados na placa compatível.
 
-1. Baixe o [artefato da compilação 1.5.1](https://github.com/sigin/Rio-EInk/actions/runs/47575581201/artifacts/15955797866). O ZIP externo do GitHub contém `Rio_EInk_1.5.1_4G_Instalador_Windows.zip` e `SHA256_INSTALADOR.txt`. Extraia ambos e depois extraia **todo** o ZIP do instalador para uma pasta.
+1. Baixe o [artefato da compilação 1.5.2](https://github.com/sigin/Rio-EInk/actions/runs/47577038497/artifacts/15956786782). O ZIP externo do GitHub contém `Rio_EInk_1.5.2_4G_Instalador_Windows.zip` e `SHA256_INSTALADOR.txt`. Extraia ambos e depois extraia **todo** o ZIP do instalador para uma pasta.
 2. Conecte um cabo USB-C **de dados**.
 3. Se necessário, coloque a placa em modo de download: segure **BOOT**, toque **RESET**, solte BOOT. Confirme a porta COM no Gerenciador de Dispositivos do Windows (Portas COM e LPT). A porta em modo de download pode ser diferente da porta durante a execução normal.
 4. Execute `Atualizar_RioEink.cmd`, informe a COM e confirme o modelo. Não é necessário instalar Arduino, Python ou executar um arquivo PS1.
@@ -118,14 +119,14 @@ Compatível com o Rio E-Ink 1.3.0, 1.3.1, 1.3.2, 1.4.0, 1.4.1, 1.4.2, 1.4.3, 1.4
 SHA-256 do ZIP do instalador compilado em 05/12/2026:
 
 ```text
-ee261caea0fdc4f4108fbd640a2569a0f36cdf75cea3caed04d24d2d1e88fcf6
+b167d9c2769d4447ca415f3a24be445f367bbcb9d37ae54cf066580d52c90c54
 ```
 
 Os artefatos do GitHub Actions têm retenção de 30 dias. Se o link expirar, use [Actions](https://github.com/sigin/Rio-EInk/actions/workflows/build.yml) para executar novamente o workflow de compilação; baixe o artefato do novo build e confira o SHA-256 correspondente.
 
 ### Primeira instalação ou recuperação
 
-O `RioEink_1.5.1_app.bin` **não pode ser gravado no endereço 0x0** de uma placa de fábrica: é apenas o aplicativo. A instalação inicial requer uma imagem completa apropriada ao hardware, com bootloader e tabela de partições, como a distribuição inicial compatível do Rio E-Ink. Faça e preserve um backup integral da flash original antes de substituí-la; não apague a flash indiscriminadamente.
+O `RioEink_1.5.2_app.bin` **não pode ser gravado no endereço 0x0** de uma placa de fábrica: é apenas o aplicativo. A instalação inicial requer uma imagem completa apropriada ao hardware, com bootloader e tabela de partições, como a distribuição inicial compatível do Rio E-Ink. Faça e preserve um backup integral da flash original antes de substituí-la; não apague a flash indiscriminadamente.
 
 ### Wi-Fi e configuração inicial
 
@@ -158,7 +159,7 @@ A ordem de fallback é **Tijuca → Vila Isabel → Centro → Urca**. Com Tijuc
 | [Open-Meteo Forecast API](https://open-meteo.com/en/docs) | Previsão base de sete dias: temperatura máxima/mínima, umidade horária, códigos meteorológicos, precipitação e probabilidade horária. |
 | ECMWF IFS, NOAA GFS e DWD ICON (via Open-Meteo) | Modelos determinísticos comparados para obter volume de chuva e tipo de condição. |
 | GEM canadense (via Open-Meteo) | Complemento para detectar divergência e ampliar a faixa de chuva quando necessário; **não** entra na média principal. |
-| [Open-Meteo Ensemble API](https://open-meteo.com/en/docs/ensemble-api) | Probabilidade diária, usando membros ECMWF e GFS. |
+| [Open-Meteo Ensemble API](https://open-meteo.com/en/docs/ensemble-api) | Probabilidade diária e distribuição do volume de chuva, usando membros ECMWF e GFS. |
 | [COR / Sistema Alerta Rio](https://cor.rio/) | Boletins meteorológicos locais como informação qualitativa. |
 | [Medições do radar COR / Alerta Rio](https://appcor.cor-rio.work/api/estacoes-chuva/) | Pluviômetros reais da Grande Tijuca; permitem corrigir inconsistências quando a chuva já ocorreu. |
 | [INMET](https://portal.inmet.gov.br/) | Previsão municipal qualitativa quando não há boletim COR aplicável. |
@@ -168,11 +169,15 @@ Não depende de conta, assinatura, chave paga ou scraping do Climatempo. Usa end
 
 ### Volume esperado de chuva (mm)
 
-1. Obtém a previsão base e compara os totais diários de **IFS, GFS e ICON**.
-2. Quando pelo menos dois desses três modelos retornam valores válidos, usa a média simples dos disponíveis como estimativa central. Sem valores suficientes, conserva a estimativa base quando válida.
-3. A faixa mínima/máxima é obtida dos modelos válidos, incluindo GEM, quando a diferença é de pelo menos 2 mm ou ocorre divergência entre praticamente seco (abaixo de 0,4 mm) e chuvoso (a partir de 0,4 mm). Hoje e amanhã podem mostrar a faixa; os dias seguintes usam representação compacta.
-4. A faixa expressa **divergência entre modelos**, não intervalo estatístico de confiança nem limite físico de chuva.
-5. A chuva prevista e as observações locais podem influenciar a condição e a ilustração. Um boletim qualitativo não inventa milímetros.
+Desde a versão 1.5.2, a estimativa preferencial vem da distribuição conjunta de precipitação diária dos ensembles ECMWF IFS (51 membros) e GFS GEFS (31 membros). Não é feita nova consulta: o firmware reaproveita os membros que já consultava para a probabilidade de chuva.
+
+1. Exige ao menos 90% de valores válidos em cada família. Quando ambas estão disponíveis, cada família tem peso de 50%, independentemente da quantidade de membros. Quando apenas uma atende ao critério, utiliza essa família.
+2. Ordena os volumes em décimos de milímetro e calcula os quantis ponderados P10, P50 e P90 da distribuição empírica (primeiro valor cujo peso acumulado atinge o percentil).
+3. Usa a mediana P50 como estimativa central. Hoje e amanhã, exibe P10–P90 quando a amplitude é de pelo menos 2 mm ou cruza o limiar de 0,4 mm; nos cinco dias posteriores exibe a mediana. A faixa representa os 80% centrais da distribuição modelada, **não um intervalo de confiança calibrado nem um limite máximo físico**.
+4. Sem família de ensemble válida, mantém o fallback determinístico: média IFS/GFS/ICON quando há pelo menos dois disponíveis, senão estimativa base válida; GEM complementa a faixa min–max, não a média. A mesma regra de amplitude e limiar define quando exibir essa faixa.
+5. Observações locais preservam o limite inferior de chuva já medida; boletins qualitativos não inventam milímetros. A chuva prevista pode influenciar a condição e a ilustração.
+
+Outras áreas de referência não substituem os milímetros da Tijuca quando ela está disponível. Se dois modelos determinísticos indicarem pelo menos 20 mm em uma área vizinha e a estimativa local for menor, o painel poderá sinalizar o risco regional. Se pelo menos 20% da distribuição ponderada de ensemble apontar 20 mm ou mais, poderá sinalizar essa probabilidade local. São limiares heurísticos de volume **diário**, não de intensidade horária, e não substituem alertas oficiais. Os avisos são independentes por dia e fonte, ficam no cache até expirar ou serem substituídos por dados válidos e não exigem novo despertar ou requisição.
 
 ### Probabilidade diária
 
@@ -195,7 +200,7 @@ Exemplos de apresentação (valores ilustrativos):
 | Exibição | Significado |
 | --- | --- |
 | 75% · 8 mm | Probabilidade diária estimada e volume central. |
-| 90% · 6–15 mm | Divergência entre previsões de volume. |
+| 90% · 6–15 mm | Faixa central modelada (P10–P90), ou divergência determinística no fallback. |
 | ~75% · 8 mm | Probabilidade horária máxima em fallback. |
 | 100% · 6,2–13,6 mm / Já: 6,2 mm (mín.) | Já choveu pelo menos 6,2 mm; o limite inferior não pode ser menor que o observado. |
 | 100% · 6,2+ mm | Já foi medido 6,2 mm ou mais; não há estimativa superior confiável acima da observação. |
@@ -279,7 +284,7 @@ Auditoria de 478 pares estação-dia de janeiro a agosto de 2026, usando mediç�
 | Faixa de modelos sem GEM | Observação dentro da faixa em 326/478 (68,2%). |
 | Faixa com GEM | Observação dentro da faixa em 337/478 (70,5%). |
 
-Conclusão para essa amostra: manter GEM apenas na faixa de divergência e no risco, preservando a média dos três modelos originais. O resultado não garante superioridade em outros períodos.
+Conclusão para essa amostra: manter GEM apenas na faixa de divergência e no risco, preservando a média dos três modelos originais no fallback determinístico. O resultado não garante superioridade em outros períodos e não valida os percentis de ensemble introduzidos depois.
 
 **Dados e metodologia:** [comparação CSV](updates/1.4.2/Windows/AUDITORIA_COMPARACAO.csv), [métricas JSON](updates/1.4.2/Windows/AUDITORIA_METRICAS.json), [metodologia](updates/1.4.2/Windows/AUDITORIA_METODOLOGIA.txt), [comparação incluindo GEM](updates/1.4.3/Windows/AUDITORIA_GEM_COMPARACAO.csv), [métricas com GEM](updates/1.4.3/Windows/AUDITORIA_GEM_METRICAS.json). Fonte das medições republicadas: [monitor-chuva-rj](https://github.com/Pimentel-Andre/monitor-chuva-rj).
 
@@ -311,6 +316,12 @@ Em uma simulação na Tijuca/Muda para intervalos com pelo menos 0,4 mm/15 min, 
 - [Base republicada por etrotta — Alerta Rio/Data.Rio](https://huggingface.co/datasets/etrotta/weather-alertario).
 - [Script reprodutível da análise](https://github.com/sigin/Rio-EInk/blob/af1563272e2aa24bbed4ea5191422fb915d5c86f/audit/hourly_climatology.py).
 - [Execução e relatório JSON (artefato)](https://github.com/sigin/Rio-EInk/actions/runs/47564894147).
+
+### 3. Distribuição de ensemble (1.5.2)
+
+A consulta aos membros individuais de 05/12/2026 permitiu testar o cálculo de percentis e o peso igual por família. No teste real da compilação, a previsão de 06/12 para a Tijuca retornou P10=2,8 mm, mediana=10,4 mm, P90=22 mm, chance diária modelada de chuva de 100% (após arredondamento) e 13% dos cenários ponderados com 20 mm ou mais. Esses valores são uma fotografia da rodada, não uma previsão permanente nem verificação por observações. Não foi possível produzir uma comparação histórica confiável desses percentis: a [documentação do Ensemble API](https://open-meteo.com/en/docs/ensemble-api) indica disponibilidade dos membros individuais por três dias, e consultas a datas mais antigas em novembro retornaram valores ausentes no teste; a consulta de rodada individual de 15/11 para esse ensemble também não estava disponível. Não se confundem médias ou spreads históricos com os membros individuais.
+
+A melhoria representa melhor a dispersão dos cenários recém-disponíveis, mas ainda não há comprovação de ganho de precisão ou cobertura de 80% na chuva observada. Uma auditoria futura deve guardar os dados por rodada, verificar contra pluviômetros locais e avaliar erro da mediana, cobertura P10–P90 e calibração dos limiares de risco.
 
 ## Maracanã e Flamengo
 
@@ -377,7 +388,7 @@ O projeto usa arquivos CMD, e não exige liberar a política de execução do Po
 O atualizador gera backup integral de 16 MiB em `backups/` e seu SHA-256. **Guarde em local privado:** o backup pode conter credenciais. Se for necessária recuperação, em modo BOOT, com alimentação estável e usando exclusivamente a imagem original daquela mesma placa, confira o checksum e ajuste a COM e o caminho:
 
 ```cmd
-ferramenta\esptool.exe --chip esp32s3 --port COM6 --before no-reset --after no-reset --baud 460800 write-flash 0x0 backups\RioEink_antes_1.5.1_XXXXX_XXXXX.bin
+ferramenta\esptool.exe --chip esp32s3 --port COM6 --before no-reset --after no-reset --baud 460800 write-flash 0x0 backups\RioEink_antes_1.5.2_XXXXX_XXXXX.bin
 ```
 
 Essa restauração completa **substitui toda a flash**, inclusive as configurações atuais; só deve ser feita intencionalmente para recuperação. Nunca grave o backup de outra placa.
@@ -390,16 +401,16 @@ O repositório conserva a base compactada em partes numeradas e as atualizaçõe
 | --- | --- |
 | `source/1.3.2/part-*` | Base monocromática histórica. |
 | `source/1.4.0/part-*` | Base 4G, artes, fontes, renderizador, firmware, scripts Windows e testes. |
-| `updates/1.4.1/`–`updates/1.5.1/` | Arquivos substituídos/adicionados cumulativamente. |
-| [RioEink.ino](updates/1.5.1/RioEink/RioEink.ino) | Firmware principal, rede, cache, display e deep sleep. |
-| [Alerts.h](updates/1.5.1/RioEink/Alerts.h) | Cache independente, filtros, validade, prioridade, calendário e desenho de avisos. |
+| `updates/1.4.1/`–`updates/1.5.2/` | Arquivos substituídos/adicionados cumulativamente. |
+| [RioEink.ino](updates/1.5.2/RioEink/RioEink.ino) | Firmware principal, rede, cache, display e deep sleep. |
+| [Alerts.h](updates/1.5.2/RioEink/Alerts.h) | Cache independente, filtros, validade, prioridade, calendário e desenho de avisos. |
 | [Provision.h](updates/1.5.0/RioEink/Provision.h) | Configuração local dos módulos. |
 | [Adaptive.h](updates/1.4.4/RioEink/Adaptive.h) | Política de horários e risco. |
 | [Forecast.h](updates/1.4.4/RioEink/Forecast.h) | Parsing das previsões, datas e calendário de jogos. |
-| [LocalWeather.h](updates/1.4.4/RioEink/LocalWeather.h) | Modelos, ensembles, pluviômetros e boletins. |
+| [LocalWeather.h](updates/1.5.2/RioEink/LocalWeather.h) | Modelos, ensembles, pluviômetros e boletins. |
 | [Panel.h](updates/1.4.3/RioEink/Panel.h) | Layout, texto, imagens e interpretação dos valores exibidos. |
 | [Config.h](updates/1.4.1/RioEink/Config.h) | Configuração, pontos de referência, calibração e opções. |
-| [Windows/LEIA-ME.txt](updates/1.5.1/Windows/LEIA-ME.txt) | Instruções do pacote. |
+| [Windows/LEIA-ME.txt](updates/1.5.2/Windows/LEIA-ME.txt) | Instruções do pacote. |
 | [Workflow](.github/workflows/build.yml) | Compilação e empacotamento automatizados. |
 
 ### Reconstrução
@@ -410,7 +421,7 @@ Execute em Linux, a partir de um clone do repositório. O workflow oficial faz a
 cat source/1.4.0/part-* > source.zip
 sha256sum -c source140.sha256
 unzip -q source.zip -d work
-for version in 1.4.1 1.4.2 1.4.3 1.4.4 1.5.0 1.5.1; do
+for version in 1.4.1 1.4.2 1.4.3 1.4.4 1.5.0 1.5.1 1.5.2; do
   cp -a "updates/$version/." work/
 done
 ```
@@ -439,7 +450,7 @@ arduino-cli compile \
   --output-dir "$PWD/build" --jobs 4 "$PWD/work/RioEink"
 ```
 
-O [workflow de build](.github/workflows/build.yml) verifica as fontes por SHA-256, consulta endpoints públicos, executa testes nativos C++, compila a imagem ESP32-S3, compara a partição exata, verifica o tamanho máximo, usa esptool para conferir o binário, incorpora o esptool standalone para Windows, insere o hash do aplicativo no CMD e testa a integridade do ZIP. A compilação validada da 1.5.1 foi feita pelo GitHub Actions no commit [bf3d1c9](https://github.com/sigin/Rio-EInk/commit/bf3d1c9452e1233b21ae7e4975b088119bc1b5b0).
+O [workflow de build](.github/workflows/build.yml) verifica as fontes por SHA-256, consulta endpoints públicos, executa testes nativos C++, compila a imagem ESP32-S3, compara a partição exata, verifica o tamanho máximo, usa esptool para conferir o binário, incorpora o esptool standalone para Windows, insere o hash do aplicativo no CMD e testa a integridade do ZIP. A compilação validada da 1.5.2 foi feita pelo GitHub Actions no commit [94ca8c4](https://github.com/sigin/Rio-EInk/commit/94ca8c40770c9dad7a86958c06134700a9239bca).
 
 ### Testes
 
@@ -448,6 +459,8 @@ Na 1.4.4 passaram os testes de parsing de previsões, agenda e datas (incluindo 
 Na 1.5.0, os testes de parsing, prioridade (incluindo hoje versus amanhã), validade, habilitação e isolamento de pixels passaram. Em 05/12/2026, seis consultas públicas (COR, INMET, Light, MonitorAr-Rio e duas buscas RSS de Águas do Rio) responderam por HTTPS com as autoridades certificadoras incorporadas ao firmware. O parser reconheceu boletins reais do COR e INMET; o MonitorAr-Rio retornou zero registros do dia, o que não equivale a qualidade do ar normal. Estes testes não demonstram funcionamento físico no ESP32 nem cobertura completa dos alertas.
 
 Na 1.5.1, os testes de alinhamento por pixels nas oito combinações de jogo, bateria baixa e previsão desatualizada passaram, preservando os demais elementos da tela.
+
+Na 1.5.2, passaram os testes de percentis ponderados, família ausente ou incompleta, fallback, risco por bairro, persistência e validade independente dos avisos, alinhamento dos ícones por pixels nas oito combinações dos indicadores do cabeçalho e parsing dos endpoints meteorológicos reais. Inclui as duas variantes de prévia do cabeçalho.
 
 O instalador inclui `VALIDACAO_TESTES.txt`, `FONTES_TESTE.txt`, `AVISOS_FONTES_TESTE.txt`, `PREVIA_AVISOS.png` e `PREVIA_AVISOS_COM_ICONES.png` (prévia de sete dias com dados ilustrativos), `firmware/Compilacao.txt`, `firmware/Informacoes_binario.txt` e `SHA256SUMS.txt`. O histórico técnico da primeira versão 4G está em [BUILD.md](BUILD.md).
 
@@ -462,7 +475,8 @@ O instalador inclui `VALIDACAO_TESTES.txt`, `FONTES_TESTE.txt`, `AVISOS_FONTES_T
 | 1.4.3 | GEM na faixa de divergência, pluviômetros oficiais e limite inferior observado; agenda isolada da previsão. |
 | 1.4.4 | Despertares às 05h/12h/15h30/18h30/20h30, risco das horas restantes, consulta leve, extras suspensos abaixo de 10% e validação climatológica local. | 
 | 1.5.0 | Avisos locais configuráveis, sem alterar o layout ou a política adaptativa. |
-| **1.5.1** | Avisos alinhados à direita com margem dinâmica; somente ajuste visual. |
+| 1.5.1 | Avisos alinhados à direita com margem dinâmica; somente ajuste visual. |
+| **1.5.2** | Ícones de avisos em coluna vertical; mediana e faixa P10–P90 de até 82 membros de ensemble; contexto de chuva forte para hoje e amanhã, sem consultas adicionais. |
 
 ## Limitações e créditos
 
