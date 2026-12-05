@@ -1,0 +1,135 @@
+RIO E-INK 1.5.2 4G | ATUALIZADOR COMPILADO WINDOWS 10/11 x64
+===========================================================
+Exclusivo para TRMNL BYOD 7,5 OG DIY / EE04 / XIAO ESP32-S3
+Plus 16 MB / painel 800x480 GDEY075T7 (UC8179), que ja tenha
+Rio E-Ink 1.3.0, 1.3.1, 1.3.2, 1.4.0, 1.4.1, 1.4.2, 1.4.3, 1.4.4, 1.5.0 ou 1.5.1 instalado.
+Mantem renderizacao em quatro tons e todas as 108 ilustracoes.
+
+INSTALACAO
+1. Extraia todo o ZIP. Conecte cabo USB-C de dados.
+2. Segure BOOT, toque RESET, solte BOOT. Identifique a COM.
+3. Execute Atualizar_RioEink.cmd. Nao requer SDK, Python ou PS1.
+4. Confirme a placa e porta. Verifica SHA256 e particoes, cria
+   backup integral de 16 MiB e pede confirmacao da gravacao.
+5. Grava apenas app0 em 0x10000, mantendo NVS, Wi-Fi, bootloader.
+   NAO grave app.bin em 0x0. Nao serve para instalacao inicial.
+6. Solte BOOT e pressione RESET. Aguarde a previsao e o refresh.
+
+NOVIDADES 1.5.2
+- Volume de chuva: mediana e faixa central P10-P90 dos cenarios
+  ECMWF/GFS (pesos iguais por familia, ate 82 membros). Hoje e amanha
+  mostram faixa quando relevante; restante da semana, mediana.
+- Se faltar ensemble valido, mantem previsao deterministica.
+- Risco de 20+ mm hoje/amanha: avisos proprios quando pelo menos
+  20% dos cenarios ou dois modelos concordam em bairro vizinho.
+  Os avisos oficiais do INMET continuam independentes e prioritarios.
+- Icones dos avisos na mesma coluna: bloco o mais a direita possivel.
+  Sem novas consultas de rede, sem mudar os horarios ou a tela.
+- Faixa de cenarios nao e um intervalo de confianca calibrado nem
+  limite maximo fisico. Backtest de percentis com ensembles arquivados
+  ainda pendente.
+
+NOVIDADE 1.5.1 - AJUSTE VISUAL
+- Avisos alinhados a direita; a margem acompanha os icones
+  de bateria, Maracana e a indicacao de dados anteriores.
+- Nenhuma outra funcionalidade ou horario foi alterado.
+
+NOVIDADES 1.5.0 - AVISOS DA CIDADE
+- Ate tres avisos curtos com pequenos icones no cabecalho. Sem aviso:
+  visual antigo. Flamengo no Maracana hoje continua somente icone.
+- Fontes oficiais: COR (transito, eventos, estagios, calor, ressaca),
+  INMET (IBGE 3304557), RSS Aguas do Rio (Tijuca/Vila Isabel),
+  Light (manutencao programada em bairros), MonitorAr-Rio (dados do dia).
+- Feriados no calendario local, ponto facultativo federal somente
+  confirmado: 24 e 31/12/2026 apos 13h. Nao afirma suspensao de
+  expediente UNIRIO por noticia antiga ou feriado academico.
+- Configuracao: D1 + RESET; na rede RioEink e http://192.168.4.1/,
+  desmarque qualquer categoria e salve apenas os avisos. Wi-Fi mantido.
+- Somente nas consultas ja programadas; sem despertar adicional.
+  Consultas extras oficiais limitadas por bateria e tempo. Cache
+  separado e validade; o painel e atualizado ANTES dos avisos.
+- Metrô: apenas alterações programadas noticiadas pelo COR, não
+  situação em tempo real. Não há monitoramento de falta de energia
+  emergencial, ocorrências policiais, coleta de lixo ou avisos
+  internos da UNIRIO em tempo real.
+- Fonte indisponivel ou ambigua: nao inventa aviso. Pode haver atraso
+  ou lacunas, especialmente em papel eletronico. Nao substitui
+  os canais de alerta da Defesa Civil e concessionarias.
+ 
+NOVIDADES ANTERIORES - REVISAO E AUDITORIA
+- Tijuca e Vila Isabel como referencia; Centro/Urca somente contexto.
+  Nao substitui a temperatura ou chuva de Tijuca por outro bairro.
+- Compara ECMWF IFS, NOAA GFS e DWD ICON via Open-Meteo em todos os
+  sete dias. Usa a media dos modelos validos para volume; mostra
+  faixa min-max hoje e amanha quando ha divergencia significativa.
+  A faixa nao e intervalo de confianca nem limite de chuva real.
+- GEM canadense acrescentado somente a faixa de divergencia e
+  risco da tarde. Media dos 3 originais mantida: auditoria de
+  478 estacao-dias mostrou erro 3,52 mm vs 3,66 mm com GEM na media.
+  Faixa com GEM incluiu observacao em 337/478 vs 326/478.
+- Probabilidade diaria: fracao de membros com pelo menos 0,4 mm
+  de chuva no dia, combinando em pesos iguais ate 51 membros ECMWF
+  e 31 membros GFS. Arredondada a 5 pontos percentuais. Nao e
+  garantia nem probabilidade calibrada localmente. "~" indica
+  fallback para o pico da probabilidade horaria, se os ensembles
+  nao estiverem disponiveis. Nenhuma porcentagem e inventada.
+- COR/Alerta Rio: boletim do dia ou ontem com data explicita de hoje.
+  INMET: previsao municipal como fallback qualitativo.
+- Leitura oficial do radar COR / Alerta Rio via
+  https://appcor.cor-rio.work/api/estacoes-chuva/. Exige leitura
+  da ultima meia hora, data local e valores coerentes. Usa apenas
+  Tijuca/Muda para limite inferior diario; outros pluviometros da
+  Grande Tijuca sinalizam chuva recente. Soma movel de 4h ou 1h
+  apenas dentro do dia; nunca usa 24h como total civil. Guarda o
+  maior limite observado no mesmo dia. Quando ja choveu 0,4 mm
+  ou mais, chance de ter chovido no dia=100%.
+  Ex.: 100% / 5,8+ mm (limite inferior, nao previsao do restante).
+- NOVO: 05h e 12h completos sempre; 15h30 de outubro a abril
+  ou quando houver instabilidade nos outros meses. Se a previsao do
+  meio-dia estiver estavel, 15h30 verifica apenas os pluviometros e
+  previsao horaria resumida (2 dias); risco novo, chuva observada ou
+  dados incompletos promovem a consulta completa. 18h30 somente se
+  persistir risco ou dados insuficientes. 20h30 apenas se risco forte:
+  trovoadas, >=8mm restantes, >=2mm na ultima hora, chance >=60%
+  e >=3mm restantes, ou divergencia >=3mm e modelo com >=5mm.
+  O risco usa somente as horas restantes (inclui a hora corrente).
+  Abaixo de 10% de bateria, suspende extras; com tensao critica,
+  suspende a rede. Horarios BRT; RESET forca consulta completa.
+  Em falha do servico numerico, os pluviometros podem corrigir
+  independentemente uma previsao do mesmo dia em cache.
+  Fallback de RAM, limite de resposta, timeouts e TLS preservados.
+  Sem mudanca visivel, nao atualiza a tela. Nao altera o layout.
+  Limiar e horarios sao heuristicas apoiadas na climatologia local,
+  nao resultado de backtest intradiario de rodadas arquivadas.
+- Wi-Fi preservado. Cache anterior pode ser mantido na primeira
+  inicializacao offline, com indicacao de dados anteriores.
+- O painel meteorologico e gravado e validado ANTES da consulta
+  opcional do Flamengo. Falha da agenda nao apaga nem impede o
+  painel. Se o icone mudar, atualiza novamente; sem mudanca, nao
+  redesenha. Nao consulta esportes se falhou a previsao ou a bateria
+  estiver abaixo de 10%. Sem dados validos, nao inventa jogo.
+- Diagnostico serial via Windows PowerShell inline (sem PS1).
+- AUDITORIA: 478 pares estacao-dia de janeiro a agosto de 2026,
+  dados CEMADEN republicados; previsoes arquivadas com lead de 24h.
+  A media teve MAE 3,52mm; 14 falhas de chuva >=1mm contra ECMWF 17,
+  GFS 23, ICON 42. Estacoes Usina e Higienopolis (2,26 e 5,42 km dos
+  pontos de referencia), amostra limitada e sem garantia por rua.
+  Ver AUDITORIA_COMPARACAO.csv, AUDITORIA_METRICAS.json, metodologia;
+  nova comparacao GEM: AUDITORIA_GEM_METRICAS.json.
+- Fontes: https://open-meteo.com/ (ECMWF/DWD/NOAA);
+  https://cor.rio/ (COR/Sistema Alerta Rio, Prefeitura do Rio);
+  https://portal.inmet.gov.br/ (INMET); CEMADEN via
+  https://github.com/Pimentel-Andre/monitor-chuva-rj
+- Nenhuma conta, assinatura ou scraping do Climatempo. A previsao
+  nao substitui alertas oficiais. O teste de software nao substitui
+  teste fisico em sua placa.
+
+Diagnostico_Serial.cmd monitora porta normal a 115200 baud.
+Para reconfigurar rede: D1 + RESET como antes; http://192.168.4.1/.
+Guarde o backup em local privado; pode conter suas senhas.
+Restauracao: em BOOT, ajuste COM e nome e execute:
+ferramenta\esptool.exe --chip esp32s3 --port COM6 --before no-reset --after no-reset --baud 460800 write-flash 0x0 backups\RioEink_antes_1.5.2_XXXXX_XXXXX.bin
+Nunca grave backup de outra placa.
+Licencas: firmware GPL-3.0, Open Sans Apache-2.0, esptool GPL-2.0.
+Fontes e workflow: repositorio privado Rio-EInk.
+

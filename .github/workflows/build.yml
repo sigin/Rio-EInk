@@ -1,4 +1,4 @@
-name: Rio E-Ink 1.5.1 - right-aligned alerts
+name: Rio E-Ink 1.5.2 - ensemble rainfall and aligned alert icons
 on:
   push:
     branches: [main]
@@ -24,6 +24,7 @@ jobs:
           cp -a updates/1.4.4/. work/
           cp -a updates/1.5.0/. work/
           cp -a updates/1.5.1/. work/
+          cp -a updates/1.5.2/. work/
       - name: Check live public weather endpoints
         shell: bash
         run: python3 work/tests/live_sources.py | tee work/Windows/FONTES_TESTE.txt
@@ -73,7 +74,7 @@ jobs:
           "$RUNNER_TEMP/esptool/bin/pip" install 'esptool==5.1.0'
           "$RUNNER_TEMP/esptool/bin/esptool" --chip esp32s3 image-info build/RioEink.ino.bin | tee work/Windows/firmware/Informacoes_binario.txt
           grep -q 'ESP32S3' work/Windows/firmware/Informacoes_binario.txt
-          cp build/RioEink.ino.bin work/Windows/firmware/RioEink_1.5.1_app.bin
+          cp build/RioEink.ino.bin work/Windows/firmware/RioEink_1.5.2_app.bin
       - name: Package standalone Windows updater
         shell: bash
         run: |
@@ -86,18 +87,18 @@ jobs:
           echo "a5aeedac428eee8b45e55dd5ad8a0f4f62adf8bee74f9d02c81e3e088219eee9  $EXE" | sha256sum -c -
           cp "$EXE" work/Windows/ferramenta/esptool.exe
           cd work/Windows
-          HASH="$(sha256sum firmware/RioEink_1.5.1_app.bin | cut -d' ' -f1)"
+          HASH="$(sha256sum firmware/RioEink_1.5.2_app.bin | cut -d' ' -f1)"
           sed "s/@@APP_SHA256@@/$HASH/g" Atualizar_RioEink.cmd.in > Atualizar_RioEink.cmd
           rm Atualizar_RioEink.cmd.in
-          sha256sum firmware/RioEink_1.5.1_app.bin firmware/sector_partitions_ref.bin ferramenta/esptool.exe > SHA256SUMS.txt
+          sha256sum firmware/RioEink_1.5.2_app.bin firmware/sector_partitions_ref.bin ferramenta/esptool.exe > SHA256SUMS.txt
           mkdir -p ../../out
-          zip -q -r ../../out/Rio_EInk_1.5.1_4G_Instalador_Windows.zip .
+          zip -q -r ../../out/Rio_EInk_1.5.2_4G_Instalador_Windows.zip .
           cd ../../out
-          unzip -t Rio_EInk_1.5.1_4G_Instalador_Windows.zip
-          sha256sum Rio_EInk_1.5.1_4G_Instalador_Windows.zip > SHA256_INSTALADOR.txt
+          unzip -t Rio_EInk_1.5.2_4G_Instalador_Windows.zip
+          sha256sum Rio_EInk_1.5.2_4G_Instalador_Windows.zip > SHA256_INSTALADOR.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: Rio_EInk_1.5.1_4G_Instalador_Windows
+          name: Rio_EInk_1.5.2_4G_Instalador_Windows
           path: out/
           if-no-files-found: error
           retention-days: 30

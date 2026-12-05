@@ -1,0 +1,89 @@
+@echo off
+setlocal DisableDelayedExpansion
+cd /d "%~dp0"
+echo ============================================================
+echo Rio E-Ink 1.5.2 - ATUALIZACAO do Rio E-Ink 1.3.0 / 1.3.1 / 1.3.2 / 1.4.0 / 1.4.1 / 1.4.2 / 1.4.3 / 1.4.4 / 1.5.0 / 1.5.1 instalado
+echo ============================================================
+echo Exclusivo: TRMNL OG DIY 7.5 preto e branco, EE04,
+echo XIAO ESP32-S3 Plus 16 MB. Nao use em outro modelo.
+echo Versao 4 tons de cinza GDEY075T7 / UC8179.
+echo Atualiza apenas app0 em 0x10000. Preserva o Wi-Fi e NVS.
+echo Firmware ja compilado. Nenhum SDK ou PS1 necessario.
+echo.
+set "TOOL=%~dp0ferramenta\esptool.exe"
+set "BIN=%~dp0firmware\RioEink_1.5.2_app.bin"
+if not exist "%BIN%" goto :fail
+certutil.exe -hashfile "%BIN%" SHA256 | findstr /I /C:"@@APP_SHA256@@" >nul
+if errorlevel 1 (
+ echo SHA256 do firmware nao confere. Nao grave.
+ goto :fail
+)
+echo.
+echo Conecte a placa por USB-C. Entre no modo BOOT se necessario.
+echo Segure BOOT, toque RESET maior, solte BOOT.
+echo Veja a porta no Gerenciador de Dispositivos (COM e LPT).
+set "PORT="
+set /p "PORT=Informe apenas a porta da placa (ex.: COM6): "
+setlocal EnableDelayedExpansion
+echo(!PORT!| findstr /I /R /X "COM[0-9][0-9]*" >nul
+if errorlevel 1 (
+ echo Porta invalida.
+ goto :fail
+)
+echo Testando comunicacao...
+"%TOOL%" --chip esp32s3 --port !PORT! --before no-reset --after no-reset flash-id
+if errorlevel 1 (
+ echo Tentativa automatica de BOOT...
+ "%TOOL%" --chip esp32s3 --port !PORT! --before default-reset --after no-reset flash-id
+ if errorlevel 1 goto :fail
+)
+echo Conferindo a tabela de particoes atual...
+"%TOOL%" --chip esp32s3 --port !PORT! --before no-reset --after no-reset --baud 460800 verify-flash 0x8000 "%~dp0firmware\sector_partitions_ref.bin"
+if errorlevel 1 (
+ echo Tabela de particoes diferente ou porta incorreta.
+ echo Nenhuma gravacao executada.
+ goto :fail
+)
+echo.
+echo Confirme que esta e a placa com Rio E-Ink 1.3.0 / 1.3.1 / 1.3.2 / 1.4.0 / 1.4.1 / 1.4.2 / 1.4.3 / 1.4.4 ja instalado.
+echo Primeiro sera criado backup integral da flash de 16 MB.
+choice /C SN /N /M "Continuar com backup e atualizacao? [S/N] "
+if errorlevel 2 goto :cancel
+if not errorlevel 1 goto :cancel
+if not exist "%~dp0backups" mkdir "%~dp0backups" || goto :fail
+set "BACKUP=%~dp0backups\RioEink_antes_1.5.2_!RANDOM!_!RANDOM!.bin"
+echo 1/2 Backup integral - aguarde...
+"%TOOL%" --chip esp32s3 --port !PORT! --before no-reset --after no-reset --baud 460800 read-flash 0 ALL "!BACKUP!"
+if errorlevel 1 goto :fail
+if not exist "!BACKUP!" goto :fail
+for %%F in ("!BACKUP!") do if not %%~zF EQU 16777216 (
+ echo ERRO: Backup nao contem 16 MiB. Nenhuma gravacao executada.
+ goto :fail
+)
+certutil.exe -hashfile "!BACKUP!" SHA256 > "!BACKUP!.sha256.txt"
+if errorlevel 1 goto :fail
+echo Backup preservado: "!BACKUP!"
+choice /C SN /N /M "Gravar app 1.5.2 agora? [S/N] "
+if errorlevel 2 goto :cancel
+if not errorlevel 1 goto :cancel
+echo 2/2 Gravando aplicativo em 0x10000...
+"%TOOL%" --chip esp32s3 --port !PORT! --before no-reset --after no-reset --baud 460800 write-flash 0x10000 "%BIN%"
+if errorlevel 1 goto :fail
+echo.
+echo Atualizacao concluida e verificada pelo esptool.
+echo Solte BOOT e pressione apenas RESET. Aguarde a previsao.
+echo Caso haja erro, anote a mensagem na tela.
+echo Guarde o backup em local privado.
+pause
+exit /b 0
+:cancel
+echo Cancelado. Nenhuma gravacao executada.
+pause
+exit /b 0
+:fail
+echo.
+echo ERRO. Leia as mensagens acima. Caso tenha falhado na gravacao,
+echo mantenha o backup e repita com alimentacao estavel.
+pause
+exit /b 1
+
