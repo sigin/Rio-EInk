@@ -40,7 +40,8 @@ int main(){
  AlertStore level{};auto corLevel=json(R"({"date":"2026-12-05T12:00:00"})");corLevel.clear();corLevel[0]["date"]="2026-12-05T12:00:00";corLevel[0]["title"]["rendered"]="Município do Rio entrou em Estágio 3";corLevel[0]["excerpt"]["rendered"]="Estágio 3 devido a chuva intensa";corLevel[1]["date"]="2026-12-05T10:00:00";corLevel[1]["title"]["rendered"]="Município do Rio entrou em Calor 4";corLevel[1]["excerpt"]["rendered"]="Protocolo de calor";assert(parseCorAlerts(corLevel,level,now));assert(find(level,STAGE,"3"));assert(find(level,HEAT,"4"));
  calendarAlerts(bag,localStamp("2026-12-24T08:00:00"));assert(find(bag,FEDERAL));assert(find(bag,HOLIDAY,"Natal"));
  AlertStore expiry{};addAlert(expiry,WATER,SRC_WATER_T,88,now-60,now+60,"Aviso de falta d'água · Tijuca");
- const Alert* chosen[3]={};assert(chooseAlerts(expiry,now,0,chosen)==0);assert(chooseAlerts(expiry,now,ALERT_MASK_ALL,chosen)==1);pruneAlerts(expiry,now+61);assert(!find(expiry,WATER));
+ const Alert* chosen[3]={};
+ AlertStore dup{};addAlert(dup,METEO,SRC_INMET,74,midnight(now)+86400,midnight(now)+2*86400,"Alerta de temporal · amarelo");addAlert(dup,METEO,SRC_INMET,74,midnight(now),midnight(now)+86400,"Alerta de temporal · amarelo");assert(chooseAlerts(dup,now,ALERT_MASK_ALL,chosen)==1);assert(chosen[0]->start==midnight(now));assert(chooseAlerts(expiry,now,0,chosen)==0);assert(chooseAlerts(expiry,now,ALERT_MASK_ALL,chosen)==1);pruneAlerts(expiry,now+61);assert(!find(expiry,WATER));
  // Pixel test: unchanged when masked off; no alteration outside the header
  // including artwork, week, weather data, football and low-battery icons.
  auto* canvas=new Canvas;State s{};s.version=VERSION;s.count=1;s.match=MARACANA;s.lowBattery=true;strcpy(s.days[0].date,"2026-12-05");s.days[0].code=2;s.days[0].hi=27;s.days[0].lo=20;s.days[0].rain=80;s.days[0].mm10=250;s.days[0].humLow=75;s.days[0].humHigh=95;

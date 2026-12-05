@@ -50,7 +50,7 @@ inline void addAlert(AlertStore& bag,AlertKind kind,AlertSource source,int prior
  if(!alertValid(a))return;
  Alert* hole=nullptr;Alert* worst=nullptr;
  for(auto& old:bag.entries){
-  if(old.priority&&old.kind==a.kind&&!strcmp(old.text,a.text)){
+  if(old.priority&&old.kind==a.kind&&old.start==a.start&&!strcmp(old.text,a.text)){
    // Different sources reporting the same event must not stack duplicates.
    if(old.source==source){old=a;return;}
    if(old.end>=a.end&&old.priority>=a.priority)return;
@@ -364,15 +364,15 @@ inline void calendarAlerts(AlertStore& bag,time_t now){
 }
 inline int chooseAlerts(const AlertStore& bag,time_t now,uint32_t mask,const Alert* out[3]){
  if(now<1704067200)return 0;
- time_t today=midnight(now);int score[3]={};int n=0;
+ time_t today=midnight(now);const Alert* candidates[MAX_ALERTS]{};int n=0;
+ auto score=[&](const Alert* a){return a->priority-(a->start>=today+86400?17:0);};
  for(const auto& a:bag.entries){
   if(!alertValid(a)||a.end<=now||a.start>=today+2*86400||!enabledAlert(mask,(AlertKind)a.kind)||(a.kind==GAME&&a.start<today+86400))continue;
-  int p=a.priority-(a.start>=today+86400?17:0);
-  bool duplicate=false;for(int j=0;j<n;j++)if(!strcmp(out[j]->text,a.text))duplicate=true;if(duplicate)continue;
-  int k=0;while(k<n&&score[k]>=p)++k;if(k>=3)continue;
-  for(int j=std::min(n,2);j>k;--j){out[j]=out[j-1];score[j]=score[j-1];}
-  out[k]=&a;score[k]=p;n=std::min(n+1,3);
- }return n;
+  candidates[n++]=&a;
+ }
+ std::sort(candidates,candidates+n,[&](const Alert* a,const Alert* b){int x=score(a),y=score(b);if(x!=y)return x>y;if(a->start!=b->start)return a->start<b->start;return strcmp(a->text,b->text)<0;});
+ int used=0;for(int i=0;i<n&&used<3;i++){bool duplicate=false;for(int j=0;j<used;j++)if(!strcmp(out[j]->text,candidates[i]->text))duplicate=true;if(!duplicate)out[used++]=candidates[i];}
+ return used;
 }
 inline void alertGlyph(Canvas& c,AlertKind k,int x,int y){
  // tiny outline icons, with text doing the primary work.
