@@ -1,4 +1,4 @@
-name: Rio E-Ink 1.4.3 alternative sources probe
+name: Rio E-Ink local gauges and GEM validation
 on:
   push:
     branches: [review-1.4.3]
@@ -7,14 +7,18 @@ permissions:
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
-      - run: python3 review143/probe.py | tee report.txt
+      - run: python3 review143/probe2.py | tee probe2.txt
+      - run: python3 review143/backtest.py > audit.txt 2>&1
+        continue-on-error: true
       - uses: actions/upload-artifact@v4
         with:
-          name: review143
+          name: review143_local
           path: |
-            probe/
-            report.txt
+            probe2/
+            probe2.txt
+            audit.txt
+            review-output/
           retention-days: 7
