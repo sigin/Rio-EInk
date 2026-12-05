@@ -1,0 +1,119 @@
+{
+  "gauge_url": "https://appcor.cor-rio.work/api/estacoes-chuva/",
+  "gauges": [
+    {
+      "id": "2",
+      "nome": "Urca",
+      "data": "2026-12-05T15:55:00",
+      "lat": -22.955833,
+      "lon": -43.166667,
+      "chuva_1": 2.8,
+      "chuva_4": 2.8,
+      "chuva_24": 2.8,
+      "chuva_96": 28.2,
+      "chuva_30": 55.4,
+      "fonte": "AlertaRio"
+    },
+    {
+      "id": "4",
+      "nome": "Tijuca",
+      "data": "2026-12-05T15:55:00",
+      "lat": -22.931944,
+      "lon": -43.221667,
+      "chuva_1": 5.2,
+      "chuva_4": 6.2,
+      "chuva_24": 6.2,
+      "chuva_96": 44.8,
+      "chuva_30": 58.8,
+      "fonte": "AlertaRio"
+    },
+    {
+      "id": "7",
+      "nome": "Grajaú",
+      "data": "2026-12-05T15:55:00",
+      "lat": -22.922222,
+      "lon": -43.2675,
+      "chuva_1": 5.0,
+      "chuva_4": 5.4,
+      "chuva_24": 5.4,
+      "chuva_96": 33.4,
+      "chuva_30": 63.6,
+      "fonte": "AlertaRio"
+    },
+    {
+      "id": "33",
+      "nome": "Tijuca/Muda",
+      "data": "2026-12-05T15:55:00",
+      "lat": -22.932778,
+      "lon": -43.243333,
+      "chuva_1": 5.2,
+      "chuva_4": 5.8,
+      "chuva_24": 5.8,
+      "chuva_96": 51.8,
+      "chuva_30": 66.0,
+      "fonte": "AlertaRio"
+    }
+  ],
+  "open_meteo_tijuca": {
+    "time": "2026-12-05",
+    "precipitation_sum_ecmwf_ifs": 3.6,
+    "weather_code_ecmwf_ifs": 53,
+    "precipitation_sum_gfs_seamless": 1.5,
+    "weather_code_gfs_seamless": 51,
+    "precipitation_sum_icon_seamless": 0.8,
+    "weather_code_icon_seamless": 61,
+    "precipitation_sum_gem_seamless": 13.6,
+    "weather_code_gem_seamless": 81
+  },
+  "previsaoia_comparison": {
+    "generated": "2026-12-05T18:58:18.354Z",
+    "precipitation": {
+      "valor": 1.2,
+      "faixa": [
+        0,
+        13.6
+      ],
+      "nFontes": 15
+    },
+    "rain_probability": {
+      "valor": 58,
+      "faixa": [
+        10,
+        86
+      ],
+      "nFontes": 13
+    },
+    "votoChuva": {
+      "sim": 14,
+      "total": 16
+    }
+  },
+  "schedule": {
+    "timestamp": "2026-12-05T18:02:43Z",
+    "season": {
+      "year": 2026,
+      "type": 13907,
+      "name": "2026 Brasileiro Serie A ",
+      "displayName": "2026 Futebol Brasileiro",
+      "half": 1
+    },
+    "events": 65,
+    "most_recent": [
+      [
+        "Chapecoense at Flamengo",
+        "2026-12-03T00:30Z",
+        "Estadio do Maracana"
+      ],
+      [
+        "Flamengo at Coritiba",
+        "2026-11-29T19:00Z",
+        "Couto Pereira"
+      ],
+      [
+        "Flamengo at Palmeiras",
+        "2026-11-21T19:30Z",
+        "Allianz Parque"
+      ]
+    ]
+  }
+}
