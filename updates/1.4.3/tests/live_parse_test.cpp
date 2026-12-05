@@ -3,7 +3,14 @@
 #include <cstdio>
 #include <cassert>
 using namespace rio;
-static bool read(const char* path,JsonDocument& doc){std::ifstream f(path);if(!f)return false;assert(!deserializeJson(doc,f));return true;}
+static bool read(const char* path,JsonDocument& doc){
+ std::ifstream f(path);if(!f)return false;
+ DeserializationError err;
+ if(!strcmp(path,"live_match.json")){JsonDocument filter;espnFilter(filter);err=deserializeJson(doc,f,DeserializationOption::Filter(filter),DeserializationOption::NestingLimit(25));}
+ else err=deserializeJson(doc,f,DeserializationOption::NestingLimit(15));
+ if(err)fprintf(stderr,"LIVE %s: %s\n",path,err.c_str());
+ assert(!err);return true;
+}
 int main(){
  JsonDocument base,models,ensemble,cor,inmet,gauges,match;
  if(!read("live_base.json",base)){puts("LIVE: base absent; synthetic tests still mandatory.");return 0;}
