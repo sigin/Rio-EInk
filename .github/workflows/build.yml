@@ -1,0 +1,83 @@
+name: Rio E-Ink 1.3.1 - build and package
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reconstruct source and verify
+        shell: bash
+        run: |
+          set -euxo pipefail
+          cat source/part-* > source.zip
+          sha256sum -c source.sha256
+          unzip -q source.zip -d work
+      - name: Install pinned Arduino CLI
+        shell: bash
+        run: |
+          set -euxo pipefail
+          mkdir -p "$RUNNER_TEMP/rio-cli"
+          curl -fL --retry 3 https://downloads.arduino.cc/arduino-cli/arduino-cli_1.3.1_Linux_64bit.tar.gz -o "$RUNNER_TEMP/arduino-cli.tar.gz"
+          echo "376428d7d45be640c00812a71612e1742edc2f5f9ee3742a2d6da7870e079588  $RUNNER_TEMP/arduino-cli.tar.gz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/arduino-cli.tar.gz" -C "$RUNNER_TEMP/rio-cli"
+          echo "$RUNNER_TEMP/rio-cli" >> "$GITHUB_PATH"
+      - name: Install official SDK and pinned libraries
+        shell: bash
+        run: |
+          set -euxo pipefail
+          arduino-cli version
+          arduino-cli core update-index --additional-urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+          arduino-cli core install esp32:esp32@3.3.5 --additional-urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+          arduino-cli lib update-index
+          arduino-cli lib install "Adafruit BusIO@1.17.4" "Adafruit GFX Library@2.0.0" "GxEPD2@1.6.9" "ArduinoJson@7.4.2"
+      - name: Run host tests
+        shell: bash
+        run: |
+          set -euxo pipefail
+          bash work/tests/run_tests.sh "$HOME/Arduino/libraries/ArduinoJson/src" | tee work/Windows/VALIDACAO_TESTES.txt
+      - name: Compile ESP32-S3 firmware and validate layout
+        shell: bash
+        run: |
+          set -euxo pipefail
+          arduino-cli compile --fqbn "esp32:esp32:XIAO_ESP32S3_Plus:PSRAM=opi,PartitionScheme=app3M_fat9M_16MB" --output-dir "$PWD/build" --jobs 4 "$PWD/work/RioEink" 2>&1 | tee work/Windows/firmware/Compilacao.txt
+          test "$(stat -c%s build/RioEink.ino.bin)" -gt 0
+          test "$(stat -c%s build/RioEink.ino.bin)" -le 3145728
+          cmp build/RioEink.ino.partitions.bin work/Windows/firmware/partitions_ref.bin
+          python3 -m venv "$RUNNER_TEMP/esptool"
+          "$RUNNER_TEMP/esptool/bin/pip" install 'esptool==5.1.0'
+          "$RUNNER_TEMP/esptool/bin/esptool" --chip esp32s3 image-info build/RioEink.ino.bin | tee work/Windows/firmware/Informacoes_binario.txt
+          grep -q 'ESP32S3' work/Windows/firmware/Informacoes_binario.txt
+          cp build/RioEink.ino.bin work/Windows/firmware/RioEink_1.3.1_app.bin
+      - name: Package standalone Windows updater
+        shell: bash
+        run: |
+          set -euxo pipefail
+          curl -fL --retry 3 https://github.com/espressif/esptool/releases/download/v5.1.0/esptool-v5.1.0-windows-amd64.zip -o "$RUNNER_TEMP/esptool-win.zip"
+          echo "f68a8f7728adfc59cd60f9424928199e76eac66372c7bdc23898aa32753a437a  $RUNNER_TEMP/esptool-win.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/esptool-win.zip" -d "$RUNNER_TEMP/esptool-win"
+          EXE="$(find "$RUNNER_TEMP/esptool-win" -type f -iname esptool.exe -print -quit)"
+          test -n "$EXE"
+          echo "a5aeedac428eee8b45e55dd5ad8a0f4f62adf8bee74f9d02c81e3e088219eee9  $EXE" | sha256sum -c -
+          cp "$EXE" work/Windows/ferramenta/esptool.exe
+          cd work/Windows
+          HASH="$(sha256sum firmware/RioEink_1.3.1_app.bin | cut -d' ' -f1)"
+          sed "s/@@APP_SHA256@@/$HASH/g" Atualizar_RioEink.cmd.in > Atualizar_RioEink.cmd
+          rm Atualizar_RioEink.cmd.in
+          sha256sum firmware/RioEink_1.3.1_app.bin firmware/sector_partitions_ref.bin ferramenta/esptool.exe > SHA256SUMS.txt
+          mkdir -p ../../out
+          zip -q -r ../../out/Rio_EInk_1.3.1_Instalador_Windows.zip .
+          cd ../../out
+          unzip -t Rio_EInk_1.3.1_Instalador_Windows.zip
+          sha256sum Rio_EInk_1.3.1_Instalador_Windows.zip > SHA256_INSTALADOR.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Rio_EInk_1.3.1_Instalador_Windows
+          path: out/
+          if-no-files-found: error
+          retention-days: 30
