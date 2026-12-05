@@ -1,9 +1,8 @@
-# Rio E-Ink 1.3.2 | nitidez em e-paper
+# Rio E-Ink 1.4.0 4G (experimental)
 
-Atualização para o painel TRMNL OG DIY 7.5 monocromático, XIAO ESP32-S3 Plus, partição app0 3 MiB.
+GDEY075T7 / UC8179 800x480, XIAO ESP32-S3 Plus. Four-gray register waveform using GxEPD2_4G 1.0.9. Full refresh only. Previous 1.3.2 mono remains an alternative. No repartition and no Wi-Fi reset.
 
-- O firmware e os testes estão em `source/1.3.2/part-*` (concatene para `source.zip`; verifique `source132.sha256`; extraia).
-- Renderização nativa de fonte Open Sans com hinting monocromático a cada tamanho; ícones SVG rasterizados a 4x e reduzidos uma única vez; contornos de 108 cenas refinados offline.
-- Os artefatos `artwork/refine_eink.py` e `artwork/process_sheets.py` documentam o tratamento. Para reproduzir as imagens a partir do material original, use as pastas `artwork/folhas` e `artwork/colecoes` do pacote original `Rio_EInk_TRMNL_7.5_v1.3.0_108_cenas.zip` guardado pelo proprietário. A primeira etapa depende dos PNGs originais, não dos já tratados.
-- Layout, horários e consumo do framebuffer (48.000 bytes) preservados. Inclui correções 1.3.1; 1.3.0 e 1.3.1 podem ser atualizadas diretamente. A compilação não constitui teste físico.
-- GitHub Actions reconstrói, testa, compila com SDK fixado e valida partições antes de disponibilizar o instalador Windows.
+- Source: concatenate `source/1.4.0/part-*` to `source.zip`, verify `source140.sha256`, extract. Sources for monochrome 1.3.2 are still stored under `source/1.3.2/` and its original commit.
+- All 108 scenes packed 2bpp (MSB first, black=0, white=3); losslessly zlib-compressed separately, checked on render. Arduino ESP32-S3 ROM tinfl inflater, heap/PSRAM decoder and buffer. Canvas allocated in PSRAM, host renderer zlib. Gray glyphs and icons generated offline at native size.
+- To reproduce artwork use the original `Rio_EInk_TRMNL_7.5_v1.3.0_108_cenas.zip` artwork folder as input to `artwork/build_gray.py`. Source offers 81 original grayscale sheets/crops and 27 prior 1-bit assets. Font and icon generator scripts included. Four-shade preview is idealized; real panel response is not hardware tested.
+- Build uses pinned Arduino SDK and libraries; verifies exact partition and image integrity, then packages Windows updater.
