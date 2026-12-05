@@ -15,7 +15,7 @@ int main(){
  AlertStore bag{};
  auto inmet=json(R"({"hoje":[{"geocodes":"3304557,3309999","encerrado":false,"inicio":"2026-12-05 00:01","fim":"2026-12-05 23:59","descricao":"Tempestade","severidade":"Perigo Potencial"},{"geocodes":"13304557","encerrado":false,"inicio":"2026-12-05 10:00","fim":"2026-12-05 23:59","descricao":"Chuvas Intensas","severidade":"Grande Perigo"},{"geocodes":"3304557","encerrado":true,"inicio":"2026-12-05 10:00","fim":"2026-12-05 23:59","descricao":"Baixa Umidade","severidade":"Grande Perigo"}],"futuro":[{"geocodes":"3304557","encerrado":false,"inicio":"2026-12-06 00:01","fim":"2026-12-06 23:59","descricao":"Tempestade","severidade":"Perigo"}]})");
  assert(parseInmetAlerts(inmet,bag,now));assert(find(bag,METEO,"amarelo"));assert(find(bag,METEO,"laranja"));assert(!find(bag,METEO,"vermelho"));
- assert(!parseInmetAlerts(json("{}"),bag,now));
+ assert(!parseInmetAlerts(json("{}"),bag,now));assert(!parseInmetAlerts(json("{\"hoje\":[{}],\"futuro\":[]}"),bag,now));
  auto cor=json(R"JSON([
  {"date":"2026-12-05T12:50:42","title":{"rendered":"Rua da Cerveja: interdição na Rua da Carioca segue até a madrugada de segunda-feira (7/12)"},"excerpt":{"rendered":"A CET-Rio informa que a Rua da Carioca segue interditada, entre a Avenida República do Paraguai e a Rua Uruguaiana, até às 2h de segunda-feira (07/12)."}},
  {"date":"2026-12-05T11:25:35","title":{"rendered":"Aviso de ressaca: ondas de até 3 metros podem atingir a orla do Rio a partir deste sábado (5/12)"},"excerpt":{"rendered":"A Marinha informa que foi iniciado às 9h deste sábado (5/12) o período de ressaca. O alerta de mar agitado é válido até 0h de segunda-feira (7/12)."}},
@@ -27,6 +27,7 @@ int main(){
  {"date":"2026-12-05T11:00:00","title":{"rendered":"Interdições na Barra da Tijuca (05/12)"},"excerpt":{"rendered":"O Centro de Operações informa que a CET-Rio fará obras na Barra da Tijuca."}}
  ])JSON");
  AlertStore c{};assert(parseCorAlerts(cor,c,now));assert(find(c,SURF,"3 m"));assert(find(c,TRAFFIC,"Corrida"));assert(find(c,TRAFFIC,"Centro"));assert(!find(c,STAGE));assert(!find(c,TRAFFIC,"Maracanã"));assert(!find(c,TRAFFIC,"Rebouças"));
+ assert(mentionsTijuca("barra da tijuca e tijuca"));assert(!mentionsTijuca("barra da tijuca"));
  mergeAlerts(bag,c,SRC_COR,now);
  assert(find(bag,METEO)&&find(bag,SURF));
  const char* water=R"XML(<rss><channel><link>https://www.aguasdorio.com.br</link><item><title>Vila Isabel e partes da Tijuca</title><pubDate>Sat, 05 Dec 2026 13:00:00 +0000</pubDate><category><![CDATA[Comunicados]]></category><content:encoded><![CDATA[<p>A Águas do Rio informa que o abastecimento foi suspenso temporariamente em Vila Isabel e partes da Tijuca. Normalização pode levar até 48h.</p>]]></content:encoded></item></channel></rss>)XML";
@@ -35,6 +36,8 @@ int main(){
  AlertStore l{};assert(parseLightAlerts(light,l,now));assert(find(l,POWER,"Vila Isabel"));assert(!find(l,POWER,"Tijuca"));assert(!find(l,POWER,"Centro"));
  auto air=json(R"({"features":[{"attributes":{"data":null,"iqar":null,"codnum":8}},{"attributes":{"data":1764903600000,"iqar":250,"codnum":8}}]})");
  AlertStore aq{};assert(parseAirAlerts(air,aq,now));assert(!find(aq,AIR));
+ JsonDocument freshAir;freshAir["features"][0]["attributes"]["data"]=(int64_t)midnight(now)*1000;freshAir["features"][0]["attributes"]["iqar"]=250;freshAir["features"][0]["attributes"]["codnum"]=8;assert(parseAirAlerts(freshAir,aq,now));assert(find(aq,AIR,"Tijuca"));
+ AlertStore level{};auto corLevel=json(R"({"date":"2026-12-05T12:00:00"})");corLevel.clear();corLevel[0]["date"]="2026-12-05T12:00:00";corLevel[0]["title"]["rendered"]="Município do Rio entrou em Estágio 3";corLevel[0]["excerpt"]["rendered"]="Estágio 3 devido a chuva intensa";corLevel[1]["date"]="2026-12-05T10:00:00";corLevel[1]["title"]["rendered"]="Município do Rio entrou em Calor 4";corLevel[1]["excerpt"]["rendered"]="Protocolo de calor";assert(parseCorAlerts(corLevel,level,now));assert(find(level,STAGE,"3"));assert(find(level,HEAT,"4"));
  calendarAlerts(bag,localStamp("2026-12-24T08:00:00"));assert(find(bag,FEDERAL));assert(find(bag,HOLIDAY,"Natal"));
  AlertStore expiry{};addAlert(expiry,WATER,SRC_WATER_T,88,now-60,now+60,"Aviso de falta d'água · Tijuca");
  const Alert* chosen[3]={};assert(chooseAlerts(expiry,now,0,chosen)==0);assert(chooseAlerts(expiry,now,ALERT_MASK_ALL,chosen)==1);pruneAlerts(expiry,now+61);assert(!find(expiry,WATER));

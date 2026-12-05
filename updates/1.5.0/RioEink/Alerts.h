@@ -93,6 +93,7 @@ inline void inmetAlertFilter(JsonDocument& f){
 }
 inline bool parseInmetAlerts(const JsonDocument& doc,AlertStore& fresh,time_t now){
  if(!doc["hoje"].is<JsonArrayConst>()||!doc["futuro"].is<JsonArrayConst>())return false;
+ for(const char* key:{"hoje","futuro"})for(JsonVariantConst v:doc[key].as<JsonArrayConst>())if(!v.is<JsonObjectConst>()||!v["geocodes"].is<const char*>()||!v["inicio"].is<const char*>()||!v["fim"].is<const char*>()||!v["encerrado"].is<bool>()||!v["descricao"].is<const char*>()||!v["severidade"].is<const char*>())return false;
  for(const char* key:{"hoje","futuro"})for(JsonObjectConst a:doc[key].as<JsonArrayConst>()){
   const char* geo=a["geocodes"]|"";if(!*geo)continue;if(!csvHasCode(geo,"3304557"))continue;
   if(!a["encerrado"].is<bool>()||a["encerrado"].as<bool>())continue;
@@ -155,10 +156,17 @@ inline time_t endExplicit(const std::string& s,time_t pub){
   return day+86400;
  }return 0;
 }
+inline bool mentionsTijuca(const std::string& s){
+ size_t pos=0;while((pos=s.find("tijuca",pos))!=std::string::npos){
+  bool whole=(!pos||!isalnum((unsigned char)s[pos-1]))&&(pos+6==s.size()||!isalnum((unsigned char)s[pos+6]));
+  bool barra=pos>=9&&s.compare(pos-9,9,"barra da ")==0;
+  if(whole&&!barra)return true;pos+=6;
+ }return false;
+}
 inline const char* localArea(const std::string& s){
  // Prefer home neighborhoods, then routes and work neighborhoods.
  if(wholeWord(s,"vila isabel"))return "Vila Isabel";
- if(wholeWord(s,"tijuca")&&!has(s,"barra da tijuca"))return "Tijuca";
+ if(mentionsTijuca(s))return "Tijuca";
  if(wholeWord(s,"praca da bandeira"))return "Praça da Bandeira";
  if(wholeWord(s,"maracana")&&!has(s,"maracanazinho"))return "Maracanã";
  if(wholeWord(s,"reboucas"))return "Rebouças";
@@ -167,10 +175,10 @@ inline const char* localArea(const std::string& s){
  if(has(s,"aterro do flamengo")||has(s,"infante dom henrique"))return "Aterro";
  if(has(s,"enseada de botafogo")||has(s,"nacoes unidas")||wholeWord(s,"botafogo"))return "Botafogo";
  if(wholeWord(s,"urca"))return "Urca";
- if(wholeWord(s,"centro")||has(s,"rua da carioca")||has(s,"rua uruguaiana")||has(s,"presidente vargas")||has(s,"rio branco"))return "Centro";
+ if((wholeWord(s,"centro")&&!has(s,"centro de operacoes"))||has(s,"no centro")||has(s,"bairro do centro")||has(s,"regiao central")||has(s,"rua da carioca")||has(s,"rua uruguaiana")||has(s,"presidente vargas")||has(s,"rio branco"))return "Centro";
  return nullptr;
 }
-inline bool localTijuca(const std::string& s){return wholeWord(s,"vila isabel")||(wholeWord(s,"tijuca")&&!has(s,"barra da tijuca"))||has(s,"praca da bandeira")||has(s,"maracana")||has(s,"andarai");}
+inline bool localTijuca(const std::string& s){return wholeWord(s,"vila isabel")||(mentionsTijuca(s))||has(s,"praca da bandeira")||has(s,"maracana")||has(s,"andarai");}
 inline int numericLevel(const std::string& s,const char* word){
  size_t p=s.find(word);while(p!=std::string::npos){size_t i=p+strlen(word);if(i<s.size()&&s[i]>='1'&&s[i]<='5'&&(i+1==s.size()||!isdigit((unsigned char)s[i+1])))return s[i]-'0';p=s.find(word,p+1);}return 0;
 }
@@ -181,6 +189,7 @@ inline void eventText(char* b,size_t n,const char* what,const char* area,time_t 
 }
 inline bool parseCorAlerts(const JsonDocument& doc,AlertStore& fresh,time_t now){
  if(!doc.is<JsonArrayConst>())return false;
+ for(JsonVariantConst v:doc.as<JsonArrayConst>())if(!v.is<JsonObjectConst>()||!v["date"].is<const char*>()||!v["title"]["rendered"].is<const char*>()||!v["excerpt"]["rendered"].is<const char*>())return false;
  bool stageSeen=false,heatSeen=false,surfSeen=false;
  time_t day=midnight(now);
  for(JsonObjectConst o:doc.as<JsonArrayConst>()){
@@ -230,8 +239,7 @@ inline bool parseCorAlerts(const JsonDocument& doc,AlertStore& fresh,time_t now)
   int h=-1;size_t ap=text.find("a partir das ");if(ap!=std::string::npos)h=hourNear(text,ap,ap+30);
   if(h>=0)start+=h*60;
   // If only a date is published, use end of that day, not an inferred
-  // reopening hour. For nightly tunnel maintenance allow until 05h only
-  // when the source explicitly describes an overnight operation.
+  // reopening hour, even for a night-time operation.
   if(!end){end=date+86400;}
   if(end<=now||end<=start||end-start>3*86400)continue;
   const char* what=has(all,"corrida")||has(all,"maratona")?"Corrida":has(all,"bloco")||has(all,"carnaval")?"Bloco":has(all,"manifestacao")?"Manifestação":has(all,"arvore de natal")?"Evento de Natal":has(all,"show")?"Show":has(all,"jogo")?"Jogo":has(all,"manutencao")?"Manutenção":has(all,"obra")?"Obras":"Interdição";
@@ -258,20 +266,20 @@ inline time_t rssDate(const std::string& s){
  time_t t=civilTime(y,month,d,h,m,sec);return t?t-3*3600:0;
 }
 inline const char* waterArea(const std::string& s,const char* target){
- if(!strcmp(target,"Tijuca"))return wholeWord(s,"tijuca")&&!has(s,"barra da tijuca")?"Tijuca":nullptr;
+ if(!strcmp(target,"Tijuca"))return mentionsTijuca(s)?"Tijuca":nullptr;
  return wholeWord(s,"vila isabel")?"Vila Isabel":nullptr;
 }
 inline bool parseWaterFeed(const char* xml,size_t length,const char* target,AlertStore& fresh,time_t now,AlertSource src){
  if(!xml||!length||length>160*1024)return false;
  std::string_view feed(xml,length);
- if(feed.find("<rss")==feed.npos||feed.find("</rss>")==feed.npos||feed.find("<channel>")==feed.npos||feed.find("aguasdorio.com.br")==feed.npos)return false;
+ if(feed.find("<rss")==feed.npos||feed.find("</rss>")==feed.npos||feed.find("<channel>")==feed.npos||feed.find("</channel>")==feed.npos||feed.find("aguasdorio.com.br")==feed.npos)return false;
  size_t pos=0;time_t day=midnight(now);
  while((pos=feed.find("<item>",pos))!=std::string::npos){
   size_t end=feed.find("</item>",pos);if(end==std::string::npos)return false;
   if(end-pos>40000){pos=end+7;continue;}
   std::string item(feed.substr(pos,end-pos));pos=end+7;
   if(folded(xmlTag(item,"category").c_str())!="comunicados")continue;
-  time_t pub=rssDate(xmlTag(item,"pubDate"));if(!pub||pub>now+300||pub<day-4*86400)continue;
+  time_t pub=rssDate(xmlTag(item,"pubDate"));if(!pub||pub>now+300||pub<day-7*86400)continue;
   std::string title=folded(xmlTag(item,"title").c_str()),body=folded(xmlTag(item,"content:encoded").c_str());
   if(body.empty())continue;
   const char* area=waterArea(title,target);
@@ -289,7 +297,7 @@ inline bool parseWaterFeed(const char* xml,size_t length,const char* target,Aler
   bool disruption=has(body,"interromp")||has(body,"suspens")||has(body,"suspender")||has(body,"reduzido")||has(body,"reduzir")||has(body,"intermitencia")||has(body,"afeta")||has(body,"impacta")||has(body,"prejudicado");
   if(!recovery&&!disruption)continue;
   time_t start=pub,expires=pub+36*3600;const char* what=recovery?"Água em recuperação":"Aviso de falta d'água";
-  if(planned){time_t date=firstDM(body,pub);if(!date||date<day||date>day+86400)continue;start=date;expires=date+86400;what="Manutenção de água";}
+  if(planned){time_t date=0;for(const char* term:{"realizara","manutencao programada","sera necessario suspender","sera realizada"}){size_t pos=body.find(term);if(pos!=std::string::npos){date=firstDM(body.substr(pos,170),pub);if(date)break;}}if(!date||date<day||date>day+86400)continue;start=date;expires=date+86400;what="Manutenção de água";}
   else if(has(body,"ate 72h")||has(body,"ate 72 horas"))expires=pub+72*3600;
   else if(has(body,"ate 48h")||has(body,"ate 48 horas"))expires=pub+48*3600;
   if(expires<=now)continue;
@@ -310,7 +318,7 @@ inline bool parseLightAlerts(const JsonDocument& doc,AlertStore& fresh,time_t no
   std::string hours=folded(a["timerange"]|"");int h1=-1,m1=-1,h2=-1,m2=-1;size_t pos=hours.find("das ");
   if(pos==std::string::npos||sscanf(hours.c_str()+pos,"das %d:%d as %d:%d",&h1,&m1,&h2,&m2)!=4||h1<0||h1>23||h2<0||h2>23||m1<0||m1>59||m2<0||m2>59)continue;
   time_t start=date+h1*3600+m1*60,end=date+h2*3600+m2*60;if(end<=start||end<=now)continue;
-  char b[96];snprintf(b,sizeof b,"Light · %s %02d:%02d–%02d:%02d",area,h1,m1,h2,m2);addAlert(fresh,POWER,SRC_LIGHT,85,start,end,b);
+  char b[96];snprintf(b,sizeof b,"Energia · manutenção %s %02d:%02d–%02d:%02d",area,h1,m1,h2,m2);addAlert(fresh,POWER,SRC_LIGHT,85,start,end,b);
  }
  return true;
 }
@@ -351,7 +359,7 @@ inline void calendarAlerts(AlertStore& bag,time_t now){
   if(date==easter+60*86400){what="Corpus Christi";scope="Feriado estadual";}
   if(what){char b[96];snprintf(b,sizeof b,"%s · %s",scope,what);addAlert(bag,HOLIDAY,SRC_CALENDAR,53,date,date+86400,b);}
   // Only confirmed federal points for 2026; don't assume 2027 enactment.
-  if(y==2026&&m==12&&(d==24||d==31))addAlert(bag,FEDERAL,SRC_CALENDAR,60,date,date+86400,"UNIRIO · Ponto facultativo após 13h");
+  if(y==2026&&m==12&&(d==24||d==31))addAlert(bag,FEDERAL,SRC_CALENDAR,60,date,date+86400,"Federal · Ponto facultativo após 13h");
  }
 }
 inline int chooseAlerts(const AlertStore& bag,time_t now,uint32_t mask,const Alert* out[3]){
