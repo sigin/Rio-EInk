@@ -35,7 +35,15 @@ jobs:
           arduino-cli core update-index --additional-urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
           arduino-cli core install esp32:esp32@3.3.5 --additional-urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
           arduino-cli lib update-index
-          arduino-cli lib install "Adafruit BusIO@1.17.4" "Adafruit GFX Library@2.0.0" "GxEPD2_4G@1.0.9" "ArduinoJson@7.4.2"
+          arduino-cli lib install "Adafruit BusIO@1.17.4" "Adafruit GFX Library@2.0.0" "ArduinoJson@7.4.2"
+          LIB="$HOME/Arduino/libraries/GxEPD2_4G"
+          mkdir -p "$LIB"
+          git -C "$LIB" init
+          git -C "$LIB" remote add origin https://github.com/ZinggJM/GxEPD2_4G.git
+          git -C "$LIB" fetch --depth 1 origin de006169dba1d905f618d70423f0e1a9215b20c7
+          git -C "$LIB" checkout --detach FETCH_HEAD
+          test "$(git -C "$LIB" rev-parse HEAD)" = de006169dba1d905f618d70423f0e1a9215b20c7
+          grep -qx 'version=1.0.9' "$LIB/library.properties"
       - name: Run host tests
         shell: bash
         run: |
