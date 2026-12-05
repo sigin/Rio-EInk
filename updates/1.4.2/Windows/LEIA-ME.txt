@@ -1,0 +1,62 @@
+RIO E-INK 1.4.2 4G | ATUALIZADOR COMPILADO WINDOWS 10/11 x64
+===========================================================
+Exclusivo para TRMNL BYOD 7,5 OG DIY / EE04 / XIAO ESP32-S3
+Plus 16 MB / painel 800x480 GDEY075T7 (UC8179), que ja tenha
+Rio E-Ink 1.3.0, 1.3.1, 1.3.2, 1.4.0 ou 1.4.1 instalado.
+Mantem renderizacao em quatro tons e todas as 108 ilustracoes.
+
+INSTALACAO
+1. Extraia todo o ZIP. Conecte cabo USB-C de dados.
+2. Segure BOOT, toque RESET, solte BOOT. Identifique a COM.
+3. Execute Atualizar_RioEink.cmd. Nao requer SDK, Python ou PS1.
+4. Confirme a placa e porta. Verifica SHA256 e particoes, cria
+   backup integral de 16 MiB e pede confirmacao da gravacao.
+5. Grava apenas app0 em 0x10000, mantendo NVS, Wi-Fi, bootloader.
+   NAO grave app.bin em 0x0. Nao serve para instalacao inicial.
+6. Solte BOOT e pressione RESET. Aguarde a previsao e o refresh.
+
+NOVIDADES - REVISAO E AUDITORIA
+- Tijuca e Vila Isabel como referencia; Centro/Urca somente contexto.
+  Nao substitui a temperatura ou chuva de Tijuca por outro bairro.
+- Compara ECMWF IFS, NOAA GFS e DWD ICON via Open-Meteo em todos os
+  sete dias. Usa a media dos modelos validos para volume; mostra
+  faixa min-max hoje e amanha quando ha divergencia significativa.
+  A faixa nao e intervalo de confianca nem limite de chuva real.
+- Probabilidade diaria: fracao de membros com pelo menos 0,4 mm
+  de chuva no dia, combinando em pesos iguais ate 51 membros ECMWF
+  e 31 membros GFS. Arredondada a 5 pontos percentuais. Nao e
+  garantia nem probabilidade calibrada localmente. "~" indica
+  fallback para o pico da probabilidade horaria, se os ensembles
+  nao estiverem disponiveis. Nenhuma porcentagem e inventada.
+- COR/Alerta Rio: boletim do dia ou ontem com data explicita de hoje.
+  INMET: previsao municipal como fallback qualitativo. A fonte direta
+  dos pluviometros nao respondeu em JSON e foi removida das consultas.
+  Nao exibe chuva registrada sem medicao valida.
+- Horarios 05h, 12h e 16h adaptativo preservados. Novembro a abril
+  inclui 16h. Fallback de RAM e limite de resposta, timeouts e HTTPS
+  com verificacao de certificado. Apenas atualiza e-paper se mudar.
+- Wi-Fi preservado. Cache anterior pode ser mantido na primeira
+  inicializacao offline, com indicacao de dados anteriores.
+- Diagnostico serial via Windows PowerShell inline (sem PS1).
+- AUDITORIA: 478 pares estacao-dia de janeiro a agosto de 2026,
+  dados CEMADEN republicados; previsoes arquivadas com lead de 24h.
+  A media teve MAE 3,52mm; 14 falhas de chuva >=1mm contra ECMWF 17,
+  GFS 23, ICON 42. Estacoes Usina e Higienopolis (2,26 e 5,42 km dos
+  pontos de referencia), amostra limitada e sem garantia por rua.
+  Ver AUDITORIA_COMPARACAO.csv, AUDITORIA_METRICAS.json, metodologia.
+- Fontes: https://open-meteo.com/ (ECMWF/DWD/NOAA);
+  https://cor.rio/ (COR/Sistema Alerta Rio, Prefeitura do Rio);
+  https://portal.inmet.gov.br/ (INMET); CEMADEN via
+  https://github.com/Pimentel-Andre/monitor-chuva-rj
+- Nenhuma conta, assinatura ou scraping do Climatempo. A previsao
+  nao substitui alertas oficiais. O teste de software nao substitui
+  teste fisico em sua placa.
+
+Diagnostico_Serial.cmd monitora porta normal a 115200 baud.
+Para reconfigurar rede: D1 + RESET como antes; http://192.168.4.1/.
+Guarde o backup em local privado; pode conter suas senhas.
+Restauracao: em BOOT, ajuste COM e nome e execute:
+ferramenta\esptool.exe --chip esp32s3 --port COM6 --before no-reset --after no-reset --baud 460800 write-flash 0x0 backups\RioEink_antes_1.4.2_XXXXX_XXXXX.bin
+Nunca grave backup de outra placa.
+Licencas: firmware GPL-3.0, Open Sans Apache-2.0, esptool GPL-2.0.
+Fontes e workflow: repositorio privado Rio-EInk.

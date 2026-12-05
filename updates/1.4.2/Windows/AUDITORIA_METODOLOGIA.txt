@@ -1,0 +1,4 @@
+Observations: https://raw.githubusercontent.com/Pimentel-Andre/monitor-chuva-rj/main/web/public/data/serie.json
+Models: Open-Meteo Previous Runs API, precipitation_previous_day1, UTC windows 01:00 through next midnight.
+Presence indicates at least one observation; daily completeness unavailable. Fixed 24h lead, not snapshots at 05h/12h.
+Selected gauges: [('Tijuca/Muda', 2.26, 'Usina', '330455731A', -22.948, -43.258), ('Vila Isabel', 5.42, 'Higienópolis', '330455732A', -22.869, -43.265)]
