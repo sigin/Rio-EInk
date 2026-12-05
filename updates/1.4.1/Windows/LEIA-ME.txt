@@ -1,0 +1,49 @@
+RIO E-INK 1.4.1 4G | ATUALIZADOR COMPILADO WINDOWS 10/11 x64
+===========================================================
+Exclusivo para TRMNL BYOD 7,5 OG DIY / EE04 / XIAO ESP32-S3
+Plus 16 MB / painel 800x480 GDEY075T7 (UC8179), que ja tenha
+Rio E-Ink 1.3.0, 1.3.1, 1.3.2 ou 1.4.0 instalado.
+Mantem renderizacao em quatro tons e todas as 108 ilustracoes.
+
+INSTALACAO
+1. Extraia todo o ZIP. Conecte cabo USB-C de dados.
+2. Segure BOOT, toque RESET, solte BOOT. Identifique a COM.
+3. Execute Atualizar_RioEink.cmd. Nao requer SDK, Python ou PS1.
+4. Confirme a placa e porta. Verifica SHA256 e particoes, cria
+   backup integral de 16 MiB e pede confirmacao da gravacao.
+5. Grava apenas app0 em 0x10000, mantendo NVS, Wi-Fi, bootloader.
+   NAO grave app.bin em 0x0. Nao serve para instalacao inicial.
+6. Solte BOOT e pressione RESET. Aguarde a previsao e o refresh.
+
+NOVIDADES
+- Tijuca e Vila Isabel como referencia. Centro e Urca secundarios.
+- Compara ECMWF IFS, NOAA GFS e DWD ICON via Open-Meteo para hoje
+  e amanha. A faixa de chuva em mm representa divergencia entre
+  previsoes, nao intervalo de confianca. A porcentagem vem da
+  previsao base, nao da contagem dos modelos. Sem valores inventados.
+- Consulta opcional ao boletim publico COR/Alerta Rio e dados JSON
+  de pluviometros; aceita medicao recente (ate 1 hora) da Grande Tijuca.
+  Se fonte indisponivel, antiga ou invalida, simplesmente ignora.
+  Chuva recente e previsao sao coisas diferentes: nao soma medicao
+  a previsao. Quando ha sinal local sem volume confiavel, mostra -- mm.
+- Horarios 05h, 12h e 16h adaptativo preservados. Novembro a abril
+  inclui 16h. Discordancia ou falha dos modelos pode antecipar a
+  consulta das 16h tambem na estacao seca. Apenas atualiza o e-paper
+  quando a imagem muda. RESET normal forca nova consulta e desenho.
+- Wi-Fi preservado. Cache de previsao migra para novo formato e sera
+  recriado na primeira consulta; conectividade necessaria.
+- Nenhuma conta, assinatura ou scraping do Climatempo. A previsao
+  nao substitui alertas oficiais. Nao ha garantia de chuva exata por rua.
+- Fontes: https://open-meteo.com/ (ECMWF/DWD/NOAA);
+  https://cor.rio/ (COR/Sistema Alerta Rio, Prefeitura do Rio);
+  https://websempre.rio.rj.gov.br/json/chuvas (Alerta Rio).
+- O teste de software nao substitui teste fisico em sua placa.
+
+Diagnostico_Serial.cmd monitora porta normal a 115200 baud.
+Para reconfigurar rede: D1 + RESET como antes; http://192.168.4.1/.
+Guarde o backup em local privado; pode conter suas senhas.
+Restauracao: em BOOT, ajuste COM e nome e execute:
+ferramenta\esptool.exe --chip esp32s3 --port COM6 --before no-reset --after no-reset --baud 460800 write-flash 0x0 backups\RioEink_antes_1.4.1_XXXXX_XXXXX.bin
+Nunca grave backup de outra placa.
+Licencas: firmware GPL-3.0, Open Sans Apache-2.0, esptool GPL-2.0.
+Fontes e workflow: repositorio privado Rio-EInk.
