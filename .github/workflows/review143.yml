@@ -1,0 +1,20 @@
+name: Rio E-Ink 1.4.3 alternative sources probe
+on:
+  push:
+    branches: [review-1.4.3]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 review143/probe.py | tee report.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: review143
+          path: |
+            probe/
+            report.txt
+          retention-days: 7
