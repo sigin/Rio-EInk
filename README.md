@@ -2,15 +2,15 @@
 
 Painel meteorológico autônomo em papel eletrônico para a cidade do Rio de Janeiro, com foco na **Grande Tijuca (Tijuca/Vila Isabel)**. Desenvolvido para a placa TRMNL BYOD 7,5″, funciona diretamente no ESP32-S3, sem o serviço de assinatura TRMNL e sem servidor próprio, conta meteorológica ou celular permanentemente conectado.
 
-**Última versão compilada e publicada: 1.5.0 (4 níveis de cinza)** · **05/12/2026** · Firmware compilado e testes automatizados aprovados.
+**Última versão compilada e publicada: 1.5.1 (4 níveis de cinza)** · **05/12/2026** · Firmware compilado e testes automatizados aprovados.
 
-- [Baixar instalador Windows 1.5.0](https://github.com/sigin/Rio-EInk/actions/runs/47573617804/artifacts/15955128234)
-- [Compilação e validação desta versão](https://github.com/sigin/Rio-EInk/actions/runs/47573617804)
-- [Instruções do atualizador](updates/1.5.0/Windows/LEIA-ME.txt)
+- [Baixar instalador Windows 1.5.1](https://github.com/sigin/Rio-EInk/actions/runs/47575581201/artifacts/15955797866)
+- [Compilação e validação desta versão](https://github.com/sigin/Rio-EInk/actions/runs/47575581201)
+- [Instruções do atualizador](updates/1.5.1/Windows/LEIA-ME.txt)
 - [Análise histórica de horários de chuva](https://github.com/sigin/Rio-EInk/actions/runs/47564894147)
 - [Código da política adaptativa](updates/1.4.4/RioEink/Adaptive.h)
 
-> **Atenção:** o ZIP da versão 1.5.0 é um **atualizador** para placas compatíveis que já tenham o Rio E-Ink instalado. Não é uma imagem de flash completa para uma placa de fábrica. O dispositivo não foi fisicamente testado pelo processo de compilação automatizado. A previsão é informativa, não substitui alertas oficiais.
+> **Atenção:** o ZIP da versão 1.5.1 é um **atualizador** para placas compatíveis que já tenham o Rio E-Ink instalado. Não é uma imagem de flash completa para uma placa de fábrica. O dispositivo não foi fisicamente testado pelo processo de compilação automatizado. A previsão é informativa, não substitui alertas oficiais.
 
 ## Sumário
 
@@ -50,7 +50,7 @@ As cenas têm dois bits por pixel, são comprimidas individualmente sem perdas c
 
 ## Avisos locais — 1.5.0
 
-O cabeçalho pode apresentar até três avisos concisos, com pequenos ícones monocromáticos e texto; sem aviso, conserva o desenho original. O jogo de hoje do Flamengo no Maracanã permanece apenas um ícone, com aviso textual de amanhã quando a mesma agenda confirma. A seleção prioriza alertas graves, serviços essenciais, Grande Tijuca e eventos de hoje, antes dos de amanhã. Os dados são separados da previsão e não interferem na sua validação.
+O cabeçalho pode apresentar até três avisos concisos, com pequenos ícones monocromáticos e texto; sem aviso, conserva o desenho original. Desde a 1.5.1, os avisos são alinhados à margem direita (x=772), recuando automaticamente quando aparecem o ícone do Maracanã, da bateria ou o indicador de dados anteriores, sem modificar a tipografia, as ilustrações ou a lógica de consultas. O jogo de hoje do Flamengo no Maracanã permanece apenas um ícone, com aviso textual de amanhã quando a mesma agenda confirma. A seleção prioriza alertas graves, serviços essenciais, Grande Tijuca e eventos de hoje, antes dos de amanhã. Os dados são separados da previsão e não interferem na sua validação.
 
 | Módulo | Fonte e filtro |
 | --- | --- |
@@ -99,15 +99,15 @@ O cabeçalho pode apresentar até três avisos concisos, com pequenos ícones mo
 | Habilitação da medição de bateria | 6 |
 | Botão D1 (reconfiguração, ativo em nível baixo) | 2 |
 
-A pinagem é a do firmware existente, não uma recomendação genérica de montagem. A versão 1.5.0 usa 2.926.567 bytes de programa (93% dos 3.145.728 bytes disponíveis na partição) e 53.540 bytes de variáveis globais (16% da RAM dinâmica reportada pelo compilador); o arquivo app.bin tem 2.926.832 bytes. A PSRAM auxilia no framebuffer de 96.000 bytes e nas alocações maiores.
+A pinagem é a do firmware existente, não uma recomendação genérica de montagem. A versão 1.5.1 usa 2.926.663 bytes de programa (93% dos 3.145.728 bytes disponíveis na partição) e 53.540 bytes de variáveis globais (16% da RAM dinâmica reportada pelo compilador); o arquivo app.bin tem 2.926.928 bytes. A PSRAM auxilia no framebuffer de 96.000 bytes e nas alocações maiores.
 
 ## Instalação e configuração
 
 ### Atualizar pelo Windows (10/11 x64)
 
-Compatível com o Rio E-Ink 1.3.0, 1.3.1, 1.3.2, 1.4.0, 1.4.1, 1.4.2, 1.4.3 e 1.4.4 já gravados na placa compatível.
+Compatível com o Rio E-Ink 1.3.0, 1.3.1, 1.3.2, 1.4.0, 1.4.1, 1.4.2, 1.4.3, 1.4.4 e 1.5.0 já gravados na placa compatível.
 
-1. Baixe o [artefato da compilação 1.5.0](https://github.com/sigin/Rio-EInk/actions/runs/47573617804/artifacts/15955128234). O ZIP externo do GitHub contém `Rio_EInk_1.5.0_4G_Instalador_Windows.zip` e `SHA256_INSTALADOR.txt`. Extraia ambos e depois extraia **todo** o ZIP do instalador para uma pasta.
+1. Baixe o [artefato da compilação 1.5.1](https://github.com/sigin/Rio-EInk/actions/runs/47575581201/artifacts/15955797866). O ZIP externo do GitHub contém `Rio_EInk_1.5.1_4G_Instalador_Windows.zip` e `SHA256_INSTALADOR.txt`. Extraia ambos e depois extraia **todo** o ZIP do instalador para uma pasta.
 2. Conecte um cabo USB-C **de dados**.
 3. Se necessário, coloque a placa em modo de download: segure **BOOT**, toque **RESET**, solte BOOT. Confirme a porta COM no Gerenciador de Dispositivos do Windows (Portas COM e LPT). A porta em modo de download pode ser diferente da porta durante a execução normal.
 4. Execute `Atualizar_RioEink.cmd`, informe a COM e confirme o modelo. Não é necessário instalar Arduino, Python ou executar um arquivo PS1.
@@ -118,14 +118,14 @@ Compatível com o Rio E-Ink 1.3.0, 1.3.1, 1.3.2, 1.4.0, 1.4.1, 1.4.2, 1.4.3 e 1.
 SHA-256 do ZIP do instalador compilado em 05/12/2026:
 
 ```text
-62748cb2911e43dbe4c102eefed86664136e521c65d16ae48123b34e0bf8c8ae
+ee261caea0fdc4f4108fbd640a2569a0f36cdf75cea3caed04d24d2d1e88fcf6
 ```
 
 Os artefatos do GitHub Actions têm retenção de 30 dias. Se o link expirar, use [Actions](https://github.com/sigin/Rio-EInk/actions/workflows/build.yml) para executar novamente o workflow de compilação; baixe o artefato do novo build e confira o SHA-256 correspondente.
 
 ### Primeira instalação ou recuperação
 
-O `RioEink_1.5.0_app.bin` **não pode ser gravado no endereço 0x0** de uma placa de fábrica: é apenas o aplicativo. A instalação inicial requer uma imagem completa apropriada ao hardware, com bootloader e tabela de partições, como a distribuição inicial compatível do Rio E-Ink. Faça e preserve um backup integral da flash original antes de substituí-la; não apague a flash indiscriminadamente.
+O `RioEink_1.5.1_app.bin` **não pode ser gravado no endereço 0x0** de uma placa de fábrica: é apenas o aplicativo. A instalação inicial requer uma imagem completa apropriada ao hardware, com bootloader e tabela de partições, como a distribuição inicial compatível do Rio E-Ink. Faça e preserve um backup integral da flash original antes de substituí-la; não apague a flash indiscriminadamente.
 
 ### Wi-Fi e configuração inicial
 
@@ -377,7 +377,7 @@ O projeto usa arquivos CMD, e não exige liberar a política de execução do Po
 O atualizador gera backup integral de 16 MiB em `backups/` e seu SHA-256. **Guarde em local privado:** o backup pode conter credenciais. Se for necessária recuperação, em modo BOOT, com alimentação estável e usando exclusivamente a imagem original daquela mesma placa, confira o checksum e ajuste a COM e o caminho:
 
 ```cmd
-ferramenta\esptool.exe --chip esp32s3 --port COM6 --before no-reset --after no-reset --baud 460800 write-flash 0x0 backups\RioEink_antes_1.5.0_XXXXX_XXXXX.bin
+ferramenta\esptool.exe --chip esp32s3 --port COM6 --before no-reset --after no-reset --baud 460800 write-flash 0x0 backups\RioEink_antes_1.5.1_XXXXX_XXXXX.bin
 ```
 
 Essa restauração completa **substitui toda a flash**, inclusive as configurações atuais; só deve ser feita intencionalmente para recuperação. Nunca grave o backup de outra placa.
@@ -390,16 +390,16 @@ O repositório conserva a base compactada em partes numeradas e as atualizaçõe
 | --- | --- |
 | `source/1.3.2/part-*` | Base monocromática histórica. |
 | `source/1.4.0/part-*` | Base 4G, artes, fontes, renderizador, firmware, scripts Windows e testes. |
-| `updates/1.4.1/`–`updates/1.5.0/` | Arquivos substituídos/adicionados cumulativamente. |
-| [RioEink.ino](updates/1.5.0/RioEink/RioEink.ino) | Firmware principal, rede, cache, display e deep sleep. |
-| [Alerts.h](updates/1.5.0/RioEink/Alerts.h) | Cache independente, filtros, validade, prioridade, calendário e desenho de avisos. |
+| `updates/1.4.1/`–`updates/1.5.1/` | Arquivos substituídos/adicionados cumulativamente. |
+| [RioEink.ino](updates/1.5.1/RioEink/RioEink.ino) | Firmware principal, rede, cache, display e deep sleep. |
+| [Alerts.h](updates/1.5.1/RioEink/Alerts.h) | Cache independente, filtros, validade, prioridade, calendário e desenho de avisos. |
 | [Provision.h](updates/1.5.0/RioEink/Provision.h) | Configuração local dos módulos. |
 | [Adaptive.h](updates/1.4.4/RioEink/Adaptive.h) | Política de horários e risco. |
 | [Forecast.h](updates/1.4.4/RioEink/Forecast.h) | Parsing das previsões, datas e calendário de jogos. |
 | [LocalWeather.h](updates/1.4.4/RioEink/LocalWeather.h) | Modelos, ensembles, pluviômetros e boletins. |
 | [Panel.h](updates/1.4.3/RioEink/Panel.h) | Layout, texto, imagens e interpretação dos valores exibidos. |
 | [Config.h](updates/1.4.1/RioEink/Config.h) | Configuração, pontos de referência, calibração e opções. |
-| [Windows/LEIA-ME.txt](updates/1.5.0/Windows/LEIA-ME.txt) | Instruções do pacote. |
+| [Windows/LEIA-ME.txt](updates/1.5.1/Windows/LEIA-ME.txt) | Instruções do pacote. |
 | [Workflow](.github/workflows/build.yml) | Compilação e empacotamento automatizados. |
 
 ### Reconstrução
@@ -410,7 +410,7 @@ Execute em Linux, a partir de um clone do repositório. O workflow oficial faz a
 cat source/1.4.0/part-* > source.zip
 sha256sum -c source140.sha256
 unzip -q source.zip -d work
-for version in 1.4.1 1.4.2 1.4.3 1.4.4 1.5.0; do
+for version in 1.4.1 1.4.2 1.4.3 1.4.4 1.5.0 1.5.1; do
   cp -a "updates/$version/." work/
 done
 ```
@@ -439,7 +439,7 @@ arduino-cli compile \
   --output-dir "$PWD/build" --jobs 4 "$PWD/work/RioEink"
 ```
 
-O [workflow de build](.github/workflows/build.yml) verifica as fontes por SHA-256, consulta endpoints públicos, executa testes nativos C++, compila a imagem ESP32-S3, compara a partição exata, verifica o tamanho máximo, usa esptool para conferir o binário, incorpora o esptool standalone para Windows, insere o hash do aplicativo no CMD e testa a integridade do ZIP. A compilação validada da 1.5.0 foi feita pelo GitHub Actions no commit [b123b25](https://github.com/sigin/Rio-EInk/commit/b123b255e9a59a0621ed7b8b43208f78eac57308).
+O [workflow de build](.github/workflows/build.yml) verifica as fontes por SHA-256, consulta endpoints públicos, executa testes nativos C++, compila a imagem ESP32-S3, compara a partição exata, verifica o tamanho máximo, usa esptool para conferir o binário, incorpora o esptool standalone para Windows, insere o hash do aplicativo no CMD e testa a integridade do ZIP. A compilação validada da 1.5.1 foi feita pelo GitHub Actions no commit [bf3d1c9](https://github.com/sigin/Rio-EInk/commit/bf3d1c9452e1233b21ae7e4975b088119bc1b5b0).
 
 ### Testes
 
@@ -447,7 +447,9 @@ Na 1.4.4 passaram os testes de parsing de previsões, agenda e datas (incluindo 
 
 Na 1.5.0, os testes de parsing, prioridade (incluindo hoje versus amanhã), validade, habilitação e isolamento de pixels passaram. Em 05/12/2026, seis consultas públicas (COR, INMET, Light, MonitorAr-Rio e duas buscas RSS de Águas do Rio) responderam por HTTPS com as autoridades certificadoras incorporadas ao firmware. O parser reconheceu boletins reais do COR e INMET; o MonitorAr-Rio retornou zero registros do dia, o que não equivale a qualidade do ar normal. Estes testes não demonstram funcionamento físico no ESP32 nem cobertura completa dos alertas.
 
-O instalador inclui `VALIDACAO_TESTES.txt`, `FONTES_TESTE.txt`, `AVISOS_FONTES_TESTE.txt`, `PREVIA_AVISOS.png` (exemplo sintético do cabeçalho, não um painel semanal completo), `firmware/Compilacao.txt`, `firmware/Informacoes_binario.txt` e `SHA256SUMS.txt`. O histórico técnico da primeira versão 4G está em [BUILD.md](BUILD.md).
+Na 1.5.1, os testes de alinhamento por pixels nas oito combinações de jogo, bateria baixa e previsão desatualizada passaram, preservando os demais elementos da tela.
+
+O instalador inclui `VALIDACAO_TESTES.txt`, `FONTES_TESTE.txt`, `AVISOS_FONTES_TESTE.txt`, `PREVIA_AVISOS.png` e `PREVIA_AVISOS_COM_ICONES.png` (prévia de sete dias com dados ilustrativos), `firmware/Compilacao.txt`, `firmware/Informacoes_binario.txt` e `SHA256SUMS.txt`. O histórico técnico da primeira versão 4G está em [BUILD.md](BUILD.md).
 
 ## Histórico das versões
 
@@ -459,7 +461,8 @@ O instalador inclui `VALIDACAO_TESTES.txt`, `FONTES_TESTE.txt`, `AVISOS_FONTES_T
 | 1.4.2 | Comparação histórica de modelos, melhora da estimativa de chuva, fontes e diagnóstico. |
 | 1.4.3 | GEM na faixa de divergência, pluviômetros oficiais e limite inferior observado; agenda isolada da previsão. |
 | 1.4.4 | Despertares às 05h/12h/15h30/18h30/20h30, risco das horas restantes, consulta leve, extras suspensos abaixo de 10% e validação climatológica local. | 
-| **1.5.0** | Avisos locais configuráveis, sem alterar o layout ou a política adaptativa. |
+| 1.5.0 | Avisos locais configuráveis, sem alterar o layout ou a política adaptativa. |
+| **1.5.1** | Avisos alinhados à direita com margem dinâmica; somente ajuste visual. |
 
 ## Limitações e créditos
 
