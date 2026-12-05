@@ -19,22 +19,21 @@ jobs:
           q=lambda **kw:urllib.parse.urlencode(kw)
           cor="https://cor.rio/wp-json/wp/v2/"
           water="https://www.aguasdorio.com.br/wp-json/wp/v2/"
+          aq="https://pgeo3.rio.rj.gov.br/arcgis/rest/services/Meio_Ambiente/Dados_di%C3%A1rios_do_%C3%8Dndice_de_Qualidade_do_ar_IQAR/MapServer"
           urls={
-            'cor-categories':cor+'categories?'+q(per_page=100,_fields='id,name,slug'),
-            'cor-posts':cor+'posts?'+q(per_page=40,_fields='date,title,excerpt,categories',after=after),
-            'cor-stage':cor+'posts?'+q(search='estágio',per_page=4,_fields='date,title,excerpt'),
-            'cor-heat':cor+'posts?'+q(search='nível de calor',per_page=4,_fields='date,title,excerpt'),
-            'cor-surf':cor+'posts?'+q(search='ressaca',per_page=4,_fields='date,title,excerpt'),
-            'water':water+'posts?'+q(search='Tijuca',per_page=8,_fields='date,title,excerpt,content',after=after),
-            'water-categories':water+'categories?'+q(per_page=100,_fields='id,name,slug'),
-            'inmet-json':'https://apiprevmet3.inmet.gov.br/avisos/ativos',
-            'inmet-rss':'https://apiprevmet3.inmet.gov.br/avisos/rss',
-            'inmet-rj':'https://apitempo.inmet.gov.br/api/v3/avisos/0/RJ',
-            'marine':'https://www.marinha.mil.br/chm/dados-do-smm-avisos-de-mau-tempo/avisos-de-mau-tempo',
-            'aq':'https://pgeo3.rio.rj.gov.br/arcgis/rest/services/Meio_Ambiente/Dados_di%C3%A1rios_do_%C3%8Dndice_de_Qualidade_do_ar_IQAR/MapServer?f=pjson',
-            'light':'https://light.com.br/SitePages/page-manutencao-programada.aspx?v=1.1',
-            'metro':'https://www.metrorio.com.br/Novidades/PressReleases',
-            'unirio':'https://www.unirio.br/ccbs/prograd/calendario-academico-1',
+            'water-feed':'https://www.aguasdorio.com.br/feed/',
+            'water-search':'https://www.aguasdorio.com.br/?s=Tijuca',
+            'water-search-feed':'https://www.aguasdorio.com.br/?s=Tijuca&feed=rss2',
+            'water-api-alt':'https://www.aguasdorio.com.br/?rest_route=/wp/v2/posts&search=Tijuca&per_page=5',
+            'water-feed-alt':'https://aguasdorio.com.br/feed/',
+            'metro-script':'https://www.metrorio.com.br/Content/js/situacao-linhas/script.js',
+            'light-script':'https://light.com.br/SiteAssets/app/js/manutencao-programada.js?v=1.2',
+            'light-config':'https://light.com.br/SiteAssets/app/js/config.js',
+            'light-service':'https://light.com.br/SiteAssets/app/js/service.js',
+            'aq-stations':aq+'/0/query?'+q(where='1=1',outFields='*',returnGeometry='false',f='json'),
+            'aq-table':aq+'/1?f=pjson',
+            'inmet-current':'https://apiprevmet3.inmet.gov.br/avisos/ativos',
+            'unirio-news':'https://www.unirio.br/news',
           }
           def get(item):
             name,url=item
@@ -44,18 +43,20 @@ jobs:
                 raw=r.read(2*1024*1024+1); meta=f'{r.status} {r.headers.get("Content-Type")} {len(raw)} bytes {r.geturl()}'
               try:
                 data=json.loads(raw)
-                if name=='inmet-json':
+                if name=='inmet-current':
                   def shapes(obj,depth=0):
                     if depth>4:return type(obj).__name__
                     if isinstance(obj,dict):return {k:shapes(v,depth+1) for k,v in obj.items()}
                     if isinstance(obj,list):return [len(obj),shapes(obj[0],depth+1) if obj else None]
                     return str(obj)[:120]
                   detail=json.dumps(shapes(data),ensure_ascii=False)[:8000]
-                  detail+=' SAMPLE: '+json.dumps(data,ensure_ascii=False)[:6000]
+                  detail+=' RIO: '+json.dumps([{k:v for k,v in a.items() if k in ['inicio','fim','descricao','severidade','encerrado','geocodes']} for key in ['hoje','futuro'] for a in data.get(key,[]) if '3304557' in str(a.get('geocodes',''))],ensure_ascii=False)[:8000]
                 else:detail=json.dumps(data,ensure_ascii=False)[:18000]
               except Exception:
                 txt=raw.decode('utf8','replace')
-                if name=='inmet-rss': detail=txt[:7000]
+                if 'script' in name or 'config' in name or 'service' in name: detail=txt[:22000]
+                elif 'feed' in name: detail=txt[:16000]
+                elif 'water-search' in name: detail=' '.join(re.findall(r'<a[^>]*href=["\x27][^"\x27]+["\x27][^>]*>[^<]+</a>',txt,re.I))[:10000]
                 elif name in ('light','metro'):detail='scripts: '+str(re.findall(r'<script[^>]+src=["\x27]([^"\x27]+)',txt,re.I)[:60])
                 else:detail=txt[:500]
               return f'=== {name} {meta}\n{detail}'
