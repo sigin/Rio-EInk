@@ -1,16 +1,18 @@
 # Rio E-Ink 🌦️
 
-Painel meteorológico autônomo em papel eletrônico para a cidade do Rio de Janeiro, com foco na **Grande Tijuca (Tijuca/Vila Isabel)**. Desenvolvido para a placa TRMNL BYOD 7,5″, funciona diretamente no ESP32-S3, sem o serviço de assinatura TRMNL e sem servidor próprio, conta meteorológica ou celular permanentemente conectado.
+Painel meteorológico autônomo em papel eletrônico para a cidade do Rio de Janeiro, com foco na **Grande Tijuca (Tijuca/Vila Isabel)**. Desenvolvido para a placa TRMNL BYOD 7,5″, funciona diretamente no ESP32-S3, sem o serviço de assinatura TRMNL, conta meteorológica ou celular permanentemente conectado. Desde a 1.6.0, há um servidor local opcional de gerenciamento (Rio E-Ink Hub), sem dependência para a previsão.
 
-**Última versão compilada e publicada: 1.5.2 (4 níveis de cinza)** · **05/12/2026** · Firmware compilado e testes automatizados aprovados.
+**Última versão compilada e publicada: 1.6.0 (4 níveis de cinza)** · **05/12/2026** · Firmware compilado e testes automatizados aprovados.
 
-- [Baixar instalador Windows 1.5.2](https://github.com/sigin/Rio-EInk/actions/runs/47577038497/artifacts/15956786782)
-- [Compilação e validação desta versão](https://github.com/sigin/Rio-EInk/actions/runs/47577038497)
-- [Instruções do atualizador](updates/1.5.2/Windows/LEIA-ME.txt)
+- [Baixar instalador Windows 1.6.0](https://github.com/sigin/Rio-EInk/actions/runs/47579619278/artifacts/15958150754)
+- [Compilação e validação desta versão](https://github.com/sigin/Rio-EInk/actions/runs/47579619278)
+- [Baixar Rio E-Ink Hub 1.0 para CasaOS](https://github.com/sigin/Rio-EInk/actions/runs/47579619278/artifacts/15958100352)
+- [Documentação de instalação e pareamento do Hub](hub/README.md)
+- [Instruções do atualizador](updates/1.6.0/Windows/LEIA-ME.txt)
 - [Análise histórica de horários de chuva](https://github.com/sigin/Rio-EInk/actions/runs/47564894147)
 - [Código da política adaptativa](updates/1.4.4/RioEink/Adaptive.h)
 
-> **Atenção:** o ZIP da versão 1.5.2 é um **atualizador** para placas compatíveis que já tenham o Rio E-Ink instalado. Não é uma imagem de flash completa para uma placa de fábrica. O dispositivo não foi fisicamente testado pelo processo de compilação automatizado. A previsão é informativa, não substitui alertas oficiais.
+> **Atenção:** o ZIP da versão 1.6.0 é um **atualizador** para placas compatíveis que já tenham o Rio E-Ink instalado. Não é uma imagem de flash completa para uma placa de fábrica. O dispositivo não foi fisicamente testado pelo processo de compilação automatizado. A previsão é informativa, não substitui alertas oficiais.
 
 ## Sumário
 
@@ -18,6 +20,7 @@ Painel meteorológico autônomo em papel eletrônico para a cidade do Rio de Jan
 - [Avisos locais — 1.5.0](#avisos-locais--150)
 - [Hardware e compatibilidade](#hardware-e-compatibilidade)
 - [Instalação e configuração](#instalação-e-configuração)
+- [Rio E-Ink Hub — CasaOS](#rio-e-ink-hub--casaos)
 - [Como a previsão é calculada](#como-a-previsão-é-calculada)
 - [Periodicidade adaptativa](#periodicidade-adaptativa)
 - [Análises históricas](#análises-históricas)
@@ -100,15 +103,15 @@ O cabeçalho pode apresentar até três avisos concisos, com pequenos ícones mo
 | Habilitação da medição de bateria | 6 |
 | Botão D1 (reconfiguração, ativo em nível baixo) | 2 |
 
-A pinagem é a do firmware existente, não uma recomendação genérica de montagem. A versão 1.5.2 usa 2.929.199 bytes de programa (93% dos 3.145.728 bytes disponíveis na partição) e 53.540 bytes de variáveis globais (16% da RAM dinâmica reportada pelo compilador); o arquivo app.bin tem 2.929.472 bytes. A PSRAM auxilia no framebuffer de 96.000 bytes e nas alocações maiores.
+A pinagem é a do firmware existente, não uma recomendação genérica de montagem. A versão 1.6.0 usa 2.948.043 bytes de programa (93% dos 3.145.728 bytes disponíveis na partição) e 54.148 bytes de variáveis globais (16% da RAM dinâmica reportada pelo compilador); o arquivo app.bin tem 2.948.304 bytes. A PSRAM auxilia no framebuffer de 96.000 bytes e nas alocações maiores.
 
 ## Instalação e configuração
 
 ### Atualizar pelo Windows (10/11 x64)
 
-Compatível com o Rio E-Ink 1.3.0, 1.3.1, 1.3.2, 1.4.0, 1.4.1, 1.4.2, 1.4.3, 1.4.4, 1.5.0 e 1.5.1 já gravados na placa compatível.
+Compatível com o Rio E-Ink 1.3.0, 1.3.1, 1.3.2, 1.4.0, 1.4.1, 1.4.2, 1.4.3, 1.4.4, 1.5.0, 1.5.1 e 1.5.2 já gravados na placa compatível.
 
-1. Baixe o [artefato da compilação 1.5.2](https://github.com/sigin/Rio-EInk/actions/runs/47577038497/artifacts/15956786782). O ZIP externo do GitHub contém `Rio_EInk_1.5.2_4G_Instalador_Windows.zip` e `SHA256_INSTALADOR.txt`. Extraia ambos e depois extraia **todo** o ZIP do instalador para uma pasta.
+1. Baixe o [artefato da compilação 1.6.0](https://github.com/sigin/Rio-EInk/actions/runs/47579619278/artifacts/15958150754). O ZIP externo do GitHub contém `Rio_EInk_1.6.0_4G_Instalador_Windows.zip` e `SHA256_INSTALADOR.txt`. Extraia ambos e depois extraia **todo** o ZIP do instalador para uma pasta.
 2. Conecte um cabo USB-C **de dados**.
 3. Se necessário, coloque a placa em modo de download: segure **BOOT**, toque **RESET**, solte BOOT. Confirme a porta COM no Gerenciador de Dispositivos do Windows (Portas COM e LPT). A porta em modo de download pode ser diferente da porta durante a execução normal.
 4. Execute `Atualizar_RioEink.cmd`, informe a COM e confirme o modelo. Não é necessário instalar Arduino, Python ou executar um arquivo PS1.
@@ -119,14 +122,14 @@ Compatível com o Rio E-Ink 1.3.0, 1.3.1, 1.3.2, 1.4.0, 1.4.1, 1.4.2, 1.4.3, 1.4
 SHA-256 do ZIP do instalador compilado em 05/12/2026:
 
 ```text
-b167d9c2769d4447ca415f3a24be445f367bbcb9d37ae54cf066580d52c90c54
+f25b98590bd22e632241c39e229119252712e704adc384c349e1fc6dfef25a4a
 ```
 
 Os artefatos do GitHub Actions têm retenção de 30 dias. Se o link expirar, use [Actions](https://github.com/sigin/Rio-EInk/actions/workflows/build.yml) para executar novamente o workflow de compilação; baixe o artefato do novo build e confira o SHA-256 correspondente.
 
 ### Primeira instalação ou recuperação
 
-O `RioEink_1.5.2_app.bin` **não pode ser gravado no endereço 0x0** de uma placa de fábrica: é apenas o aplicativo. A instalação inicial requer uma imagem completa apropriada ao hardware, com bootloader e tabela de partições, como a distribuição inicial compatível do Rio E-Ink. Faça e preserve um backup integral da flash original antes de substituí-la; não apague a flash indiscriminadamente.
+O `RioEink_1.6.0_app.bin` **não pode ser gravado no endereço 0x0** de uma placa de fábrica: é apenas o aplicativo. A instalação inicial requer uma imagem completa apropriada ao hardware, com bootloader e tabela de partições, como a distribuição inicial compatível do Rio E-Ink. Faça e preserve um backup integral da flash original antes de substituí-la; não apague a flash indiscriminadamente.
 
 ### Wi-Fi e configuração inicial
 
@@ -136,6 +139,22 @@ O `RioEink_1.5.2_app.bin` **não pode ser gravado no endereço 0x0** de uma plac
 - Para trocar o Wi-Fi, segure **D1** e pressione RESET (não confundir D1 com BOOT).
 - Um RESET normal força nova consulta completa quando houver rede e tensão suficiente.
 - As credenciais e cache ficam no NVS. Não envie senhas ou backups da flash para o repositório.
+
+## Rio E-Ink Hub — CasaOS
+
+O [Hub 1.0](hub/) é uma aplicação web local opcional (FastAPI, SQLite, HTML/CSS/JS e Docker Compose). O ESP32 continua independente da aplicação, com as mesmas fontes, cache, dados meteorológicos e horários. O Hub não tenta acordar o dispositivo. Em cada despertar elegível, após a associação Wi-Fi, há uma troca curta para receber configurações e comandos; no fim da sessão, após o display e avisos, outra troca reporta o resultado e o próximo despertar. Se o primeiro contato falhar, não há repetição ou segundo contato naquela sessão. Abaixo de 10% ou carga indeterminada não há sincronização. Cada troca tem orçamento de socket de 1,5 segundo, sem resolver DNS; o Wi-Fi pode ficar ligado por mais tempo até o relatório.
+
+- Instale o [pacote CasaOS](https://github.com/sigin/Rio-EInk/actions/runs/47579619278/artifacts/15958100352), execute Docker Compose e abra a interface HTTP na porta 8787. A aplicação gera senha administrativa na primeira inicialização; consulte `docker compose exec -T hub cat /data/admin.secret`. Instruções completas em [hub/README.md](hub/README.md).
+- O pareamento ocorre no portal físico D1 + RESET, usando IPv4 privado, porta, ID e chave gerados no Hub; não altera credenciais Wi-Fi.
+- Configuração desejada: 12 categorias de avisos e habilitação da política adaptativa; 05h/12h fixos. A primeira conexão adota opções locais; mudanças posteriores são versionadas e confirmadas somente após o painel reportar revisão persistida. Alteração local via D1 mantém-se até uma nova revisão. O usuário pode reaplicar versões anteriores.
+- Comandos assíncronos de consulta completa, redesenho e diagnóstico: pendente, entregue, confirmado, falho ou cancelado; o dispositivo deduplica comandos reconhecidos. Não executa código nem instala atualizações arbitrárias.
+- Reporta bateria estimada/tensão, conexão, memória, versão, duração da sessão até o envio, diagnóstico HTTP/JSON, resultado global da previsão, próxima oportunidade, sete dias de previsão e até 12 avisos em cache. Histórico de relatórios por até 366 dias.
+- A configuração é armazenada em NVS separado (`rio-hub`), preservando o layout do cache meteorológico. Sem vínculo ou indisponibilidade do Hub, mantém a previsão e as últimas configurações locais. Sem novas conexões se o Wi-Fi estiver indisponível.
+- Comunicação ESP32/Hub autenticada com HMAC-SHA256 e nonce por mensagem, resposta autenticada, proteção contra replay. **HTTP sem criptografia nesta fase: rede local confiável somente. Nunca exponha a porta 8787 à internet.** A chave não é uma senha de Wi-Fi. Container sem root, sem Docker socket, banco e chaves num volume persistente.
+
+A instalação do Hub foi validada pelo CI com Docker Compose, autenticação, sincronização simulada via HTTP e persistência após restart. A comunicação com a placa física e o consumo adicional ainda precisam ser medidos. **Não há OTA, coleta meteorológica independente, ajuste arbitrário de horários/bairros, galeria de artes ou espelhamento da imagem nesta versão.** A telemetria já permite iniciar a coleta histórica das previsões consolidadas.
+
+SHA-256 do ZIP Hub: `05ba1e679f88125517312bdf02239e2fe2bfdc4f215d99c6c033f20efe50fe6e`.
 
 ## Como a previsão é calculada
 
@@ -388,7 +407,7 @@ O projeto usa arquivos CMD, e não exige liberar a política de execução do Po
 O atualizador gera backup integral de 16 MiB em `backups/` e seu SHA-256. **Guarde em local privado:** o backup pode conter credenciais. Se for necessária recuperação, em modo BOOT, com alimentação estável e usando exclusivamente a imagem original daquela mesma placa, confira o checksum e ajuste a COM e o caminho:
 
 ```cmd
-ferramenta\esptool.exe --chip esp32s3 --port COM6 --before no-reset --after no-reset --baud 460800 write-flash 0x0 backups\RioEink_antes_1.5.2_XXXXX_XXXXX.bin
+ferramenta\esptool.exe --chip esp32s3 --port COM6 --before no-reset --after no-reset --baud 460800 write-flash 0x0 backups\RioEink_antes_1.6.0_XXXXX_XXXXX.bin
 ```
 
 Essa restauração completa **substitui toda a flash**, inclusive as configurações atuais; só deve ser feita intencionalmente para recuperação. Nunca grave o backup de outra placa.
@@ -401,16 +420,19 @@ O repositório conserva a base compactada em partes numeradas e as atualizaçõe
 | --- | --- |
 | `source/1.3.2/part-*` | Base monocromática histórica. |
 | `source/1.4.0/part-*` | Base 4G, artes, fontes, renderizador, firmware, scripts Windows e testes. |
-| `updates/1.4.1/`–`updates/1.5.2/` | Arquivos substituídos/adicionados cumulativamente. |
-| [RioEink.ino](updates/1.5.2/RioEink/RioEink.ino) | Firmware principal, rede, cache, display e deep sleep. |
+| `updates/1.4.1/`–`updates/1.6.0/` | Arquivos substituídos/adicionados cumulativamente. |
+| [RioEink.ino](updates/1.6.0/RioEink/RioEink.ino) | Firmware principal, rede, cache, display e deep sleep. |
 | [Alerts.h](updates/1.5.2/RioEink/Alerts.h) | Cache independente, filtros, validade, prioridade, calendário e desenho de avisos. |
-| [Provision.h](updates/1.5.0/RioEink/Provision.h) | Configuração local dos módulos. |
+| [Provision.h](updates/1.6.0/RioEink/Provision.h) | Configuração local dos módulos, portal de pareamento. |
+| [Hub.h](updates/1.6.0/RioEink/Hub.h) | Cliente LAN não bloqueante, assinatura e telemetria. |
+| [HubProtocol.h](updates/1.6.0/RioEink/HubProtocol.h) | Validação de revisões, IP privado, opções e comandos. |
+| [Hub](hub/) | Servidor web, API, SQLite, Docker e testes. |
 | [Adaptive.h](updates/1.4.4/RioEink/Adaptive.h) | Política de horários e risco. |
 | [Forecast.h](updates/1.4.4/RioEink/Forecast.h) | Parsing das previsões, datas e calendário de jogos. |
 | [LocalWeather.h](updates/1.5.2/RioEink/LocalWeather.h) | Modelos, ensembles, pluviômetros e boletins. |
 | [Panel.h](updates/1.4.3/RioEink/Panel.h) | Layout, texto, imagens e interpretação dos valores exibidos. |
 | [Config.h](updates/1.4.1/RioEink/Config.h) | Configuração, pontos de referência, calibração e opções. |
-| [Windows/LEIA-ME.txt](updates/1.5.2/Windows/LEIA-ME.txt) | Instruções do pacote. |
+| [Windows/LEIA-ME.txt](updates/1.6.0/Windows/LEIA-ME.txt) | Instruções do pacote. |
 | [Workflow](.github/workflows/build.yml) | Compilação e empacotamento automatizados. |
 
 ### Reconstrução
@@ -421,7 +443,7 @@ Execute em Linux, a partir de um clone do repositório. O workflow oficial faz a
 cat source/1.4.0/part-* > source.zip
 sha256sum -c source140.sha256
 unzip -q source.zip -d work
-for version in 1.4.1 1.4.2 1.4.3 1.4.4 1.5.0 1.5.1 1.5.2; do
+for version in 1.4.1 1.4.2 1.4.3 1.4.4 1.5.0 1.5.1 1.5.2 1.6.0; do
   cp -a "updates/$version/." work/
 done
 ```
@@ -450,7 +472,7 @@ arduino-cli compile \
   --output-dir "$PWD/build" --jobs 4 "$PWD/work/RioEink"
 ```
 
-O [workflow de build](.github/workflows/build.yml) verifica as fontes por SHA-256, consulta endpoints públicos, executa testes nativos C++, compila a imagem ESP32-S3, compara a partição exata, verifica o tamanho máximo, usa esptool para conferir o binário, incorpora o esptool standalone para Windows, insere o hash do aplicativo no CMD e testa a integridade do ZIP. A compilação validada da 1.5.2 foi feita pelo GitHub Actions no commit [94ca8c4](https://github.com/sigin/Rio-EInk/commit/94ca8c40770c9dad7a86958c06134700a9239bca).
+O [workflow de build](.github/workflows/build.yml) verifica as fontes por SHA-256, consulta endpoints públicos, executa testes nativos C++, compila a imagem ESP32-S3, compara a partição exata, verifica o tamanho máximo, usa esptool para conferir o binário, incorpora o esptool standalone para Windows, insere o hash do aplicativo no CMD e testa a integridade do ZIP. A compilação validada da 1.6.0 foi feita pelo GitHub Actions no commit [575b5cc](https://github.com/sigin/Rio-EInk/commit/575b5ccecc39a9c0575fe61af2a2c41ad3a0e470).
 
 ### Testes
 
@@ -461,6 +483,8 @@ Na 1.5.0, os testes de parsing, prioridade (incluindo hoje versus amanhã), vali
 Na 1.5.1, os testes de alinhamento por pixels nas oito combinações de jogo, bateria baixa e previsão desatualizada passaram, preservando os demais elementos da tela.
 
 Na 1.5.2, passaram os testes de percentis ponderados, família ausente ou incompleta, fallback, risco por bairro, persistência e validade independente dos avisos, alinhamento dos ícones por pixels nas oito combinações dos indicadores do cabeçalho e parsing dos endpoints meteorológicos reais. Inclui as duas variantes de prévia do cabeçalho.
+
+Na 1.6.0 foram adicionados testes de validação de IPv4/revisões/comandos (C++), autenticação HMAC, replay, pareamento, controle de revisões e estado dos comandos (Python), e build real do Docker com teste HTTP e reinício persistente. Não foram executados testes físicos no ESP32.
 
 O instalador inclui `VALIDACAO_TESTES.txt`, `FONTES_TESTE.txt`, `AVISOS_FONTES_TESTE.txt`, `PREVIA_AVISOS.png` e `PREVIA_AVISOS_COM_ICONES.png` (prévia de sete dias com dados ilustrativos), `firmware/Compilacao.txt`, `firmware/Informacoes_binario.txt` e `SHA256SUMS.txt`. O histórico técnico da primeira versão 4G está em [BUILD.md](BUILD.md).
 
@@ -476,7 +500,8 @@ O instalador inclui `VALIDACAO_TESTES.txt`, `FONTES_TESTE.txt`, `AVISOS_FONTES_T
 | 1.4.4 | Despertares às 05h/12h/15h30/18h30/20h30, risco das horas restantes, consulta leve, extras suspensos abaixo de 10% e validação climatológica local. | 
 | 1.5.0 | Avisos locais configuráveis, sem alterar o layout ou a política adaptativa. |
 | 1.5.1 | Avisos alinhados à direita com margem dinâmica; somente ajuste visual. |
-| **1.5.2** | Ícones de avisos em coluna vertical; mediana e faixa P10–P90 de até 82 membros de ensemble; contexto de chuva forte para hoje e amanhã, sem consultas adicionais. |
+| 1.5.2 | Ícones de avisos em coluna vertical; mediana e faixa P10–P90 de até 82 membros de ensemble; contexto de chuva forte para hoje e amanhã, sem consultas adicionais. |
+| **1.6.0** | Hub local opcional para CasaOS, configuração assíncrona e telemetria; nenhuma alteração no cálculo meteorológico ou arte. |
 
 ## Limitações e créditos
 
