@@ -6,7 +6,9 @@ Painel meteorológico autônomo em papel eletrônico para a cidade do Rio de Jan
 
 - [Baixar instalador Windows 1.6.0](https://github.com/sigin/Rio-EInk/actions/runs/47579619278/artifacts/15958150754)
 - [Compilação e validação desta versão](https://github.com/sigin/Rio-EInk/actions/runs/47579619278)
-- [Baixar Rio E-Ink Hub 1.0 para CasaOS](https://github.com/sigin/Rio-EInk/actions/runs/47579619278/artifacts/15958100352)
+- [Compose pronto para importar no CasaOS (GHCR)](hub/docker-compose.casaos.yml)
+- [Action de publicação do Hub (AMD64/ARM64)](https://github.com/sigin/Rio-EInk/actions/workflows/publish-hub.yml)
+- [Baixar Rio E-Ink Hub 1.0 para CasaOS (build local)](https://github.com/sigin/Rio-EInk/actions/runs/47579619278/artifacts/15958100352)
 - [Documentação de instalação e pareamento do Hub](hub/README.md)
 - [Instruções do atualizador](updates/1.6.0/Windows/LEIA-ME.txt)
 - [Análise histórica de horários de chuva](https://github.com/sigin/Rio-EInk/actions/runs/47564894147)
@@ -144,7 +146,8 @@ O `RioEink_1.6.0_app.bin` **não pode ser gravado no endereço 0x0** de uma plac
 
 O [Hub 1.0](hub/) é uma aplicação web local opcional (FastAPI, SQLite, HTML/CSS/JS e Docker Compose). O ESP32 continua independente da aplicação, com as mesmas fontes, cache, dados meteorológicos e horários. O Hub não tenta acordar o dispositivo. Em cada despertar elegível, após a associação Wi-Fi, há uma troca curta para receber configurações e comandos; no fim da sessão, após o display e avisos, outra troca reporta o resultado e o próximo despertar. Se o primeiro contato falhar, não há repetição ou segundo contato naquela sessão. Abaixo de 10% ou carga indeterminada não há sincronização. Cada troca tem orçamento de socket de 1,5 segundo, sem resolver DNS; o Wi-Fi pode ficar ligado por mais tempo até o relatório.
 
-- Instale o [pacote CasaOS](https://github.com/sigin/Rio-EInk/actions/runs/47579619278/artifacts/15958100352), execute Docker Compose e abra a interface HTTP na porta 8787. A aplicação gera senha administrativa na primeira inicialização; consulte `docker compose exec -T hub cat /data/admin.secret`. Instruções completas em [hub/README.md](hub/README.md).
+- Importe o [Compose para CasaOS](hub/docker-compose.casaos.yml) pela interface gráfica, com imagem `ghcr.io/sigin/rio-eink-hub:1.0.0` pré-compilada via [GitHub Actions](https://github.com/sigin/Rio-EInk/actions/workflows/publish-hub.yml) para AMD64 e ARM64. O pacote GHCR nasce privado; consulte [as opções de acesso e instalação](hub/README.md#instalação-pela-interface-gráfica-do-casaos-imagem-pronta). Sem compilação local.
+- Alternativamente, instale o [pacote CasaOS](https://github.com/sigin/Rio-EInk/actions/runs/47579619278/artifacts/15958100352), execute Docker Compose e abra a interface HTTP na porta 8787. A aplicação gera senha administrativa na primeira inicialização; consulte `docker compose exec -T hub cat /data/admin.secret`. Instruções completas em [hub/README.md](hub/README.md).
 - O pareamento ocorre no portal físico D1 + RESET, usando IPv4 privado, porta, ID e chave gerados no Hub; não altera credenciais Wi-Fi.
 - Configuração desejada: 12 categorias de avisos e habilitação da política adaptativa; 05h/12h fixos. A primeira conexão adota opções locais; mudanças posteriores são versionadas e confirmadas somente após o painel reportar revisão persistida. Alteração local via D1 mantém-se até uma nova revisão. O usuário pode reaplicar versões anteriores.
 - Comandos assíncronos de consulta completa, redesenho e diagnóstico: pendente, entregue, confirmado, falho ou cancelado; o dispositivo deduplica comandos reconhecidos. Não executa código nem instala atualizações arbitrárias.

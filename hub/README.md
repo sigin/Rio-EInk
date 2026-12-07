@@ -2,7 +2,19 @@
 
 Central local para o firmware Rio E-Ink 1.6.0, sem assinatura ou dependência de servidor externo. O ESP32 continua consultando a meteorologia diretamente; o Hub **não** é necessário para o painel funcionar.
 
-## Instalação
+## Instalação pela interface gráfica do CasaOS (imagem pronta)
+
+O [Compose para CasaOS](docker-compose.casaos.yml) importa uma imagem pré-compilada do GitHub Container Registry (GHCR), sem `build:`, Python ou Git no servidor. A [Action de publicação](../.github/workflows/publish-hub.yml) testa a aplicação, publica para AMD64 e ARM64, verifica o manifesto e testa o container baixado. A imagem é `ghcr.io/sigin/rio-eink-hub:1.0.0`. A alteração de versão deve incluir `VERSION` e a referência da imagem no Compose; a tag `latest` também é publicada, mas o Compose usa a versão explícita.
+
+**Acesso ao registro:** o pacote GHCR nasce privado. Para importação anônima, seu proprietário deve decidir se torna somente o pacote do Hub público em [Packages](https://github.com/sigin?tab=packages) → `rio-eink-hub` → Package settings → Change visibility. A visibilidade pública de pacote pessoal é irreversível; o repositório e o firmware permanecem privados. Alternativamente, mantenha o pacote privado e autentique o Docker do servidor no GHCR com credencial de leitura de pacotes (PAT classic com `read:packages`, sem compartilhar o token). O login precisa estar disponível ao processo que efetua o pull; a interface CasaOS pode variar por versão. Não coloque tokens no Compose.
+
+1. Abra o CasaOS → App Store → **Custom install / Instalação personalizada** → **Import** (ícone de importação de Compose). Cole o conteúdo do `docker-compose.casaos.yml` ou envie o arquivo, conforme a versão.
+2. Na configuração do container, defina `RIO_ADMIN_PASSWORD` com uma senha exclusiva de pelo menos 12 caracteres antes da primeira inicialização. Vazio gera uma senha aleatória; poderá lê-la em `/data/admin.secret` pelo terminal do container. Não compartilhe o Compose com a senha preenchida. A variável não altera senha de volume existente.
+3. Confirme porta `8787`, volume nomeado `rio-eink-hub_rio_data` montado em `/data`, e instale. Abra o ícone do app ou `http://IP_DO_CASAOS:8787/`; usuário `admin`.
+4. Se migrar de instalação anterior, faça backup, pare o container antigo (não remova o volume) e confira o nome real do volume antes de instalar. Nunca execute duas instâncias simultaneamente no mesmo volume. A configuração do app deve manter o volume nomeado, não substituí-lo por um volume vazio ou bind mount sem permissões. As chaves de pareamento permanecem no volume.
+5. Para atualizar, use uma nova tag publicada (sem remover o volume), puxe a imagem e recrie o container pelo CasaOS. Evite apagar dados ao reinstalar. Isso atualiza apenas o Hub, não o firmware. Não há atualização automática do ESP32.
+
+## Instalação alternativa pelo terminal (build local)
 
 Requer um CasaOS ou Linux com Docker Engine e Compose v2 (AMD64 ou ARM64), espaço para uma imagem Python e volume de dados. Não exige PostgreSQL, Redis ou MQTT. A interface utiliza a porta TCP **8787**; precisa estar acessível pela rede Wi-Fi do painel. Reserve o IPv4 do servidor no DHCP do roteador.
 

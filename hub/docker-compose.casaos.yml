@@ -1,0 +1,45 @@
+name: rio-eink-hub
+services:
+  hub:
+    image: ghcr.io/sigin/rio-eink-hub:1.0.0
+    ports:
+      - "8787:8787"
+    environment:
+      # Defina uma senha exclusiva de pelo menos 12 caracteres antes da primeira instalação.
+      # Vazio: gera senha aleatória, disponível em /data/admin.secret.
+      RIO_ADMIN_PASSWORD: ""
+    volumes:
+      - rio_data:/data
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8787/health',timeout=2).read()"]
+      interval: 30s
+      timeout: 4s
+      retries: 3
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "3"
+volumes:
+  rio_data:
+    name: rio-eink-hub_rio_data
+x-casaos:
+  architectures: [amd64, arm64]
+  main: hub
+  title:
+    en_us: Rio E-Ink Hub
+    pt_br: Rio E-Ink Hub
+  tagline:
+    en_us: Asynchronous management for Rio E-Ink
+    pt_br: Gerenciamento local assíncrono do Rio E-Ink
+  category: Utilities
+  port_map: "8787"
+  scheme: http
+  index: /
