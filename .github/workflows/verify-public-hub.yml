@@ -1,0 +1,39 @@
+name: Verify public Rio E-Ink Hub
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/verify-public-hub.yml'
+  workflow_run:
+    workflows: ['Publish Rio E-Ink Hub (multiarch)']
+    types: [completed]
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  anonymous-pull:
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          persist-credentials: false
+      - name: Pull and test public container with no registry credentials
+        shell: bash
+        run: |
+          set -euo pipefail
+          export DOCKER_CONFIG="$(mktemp -d)"
+          cd hub
+          docker compose -f docker-compose.casaos.yml config -q
+          docker compose -f docker-compose.casaos.yml pull
+          docker compose -f docker-compose.casaos.yml up -d --no-build
+          trap 'docker compose -f docker-compose.casaos.yml logs --tail=40; docker compose -f docker-compose.casaos.yml down -v; rm -rf "$DOCKER_CONFIG"' EXIT
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8787/health; then break; fi
+            sleep 1
+          done
+          RIO_SMOKE_PASSWORD="$(docker compose -f docker-compose.casaos.yml exec -T hub cat /data/admin.secret)" python3 tests/smoke_http.py
+          echo "Anonymous pull + CasaOS Compose + Hub HTTP smoke passed." >> "$GITHUB_STEP_SUMMARY"
